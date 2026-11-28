@@ -69,7 +69,7 @@ export class StihiRuPoemsStore {
     this.loading = true;
     this.poems.clear();
     const url = `https://www.stihi.ru${match[0]}`;
-    window.electronAPI.fetchText(url);
+    window.electronAPI.requestPoems(url);
   };
 
   /**
@@ -106,7 +106,9 @@ export class StihiRuPoemsStore {
     this.poems.forEach(({ authorId, invite, href }) => {
       if (
         invite &&
-        !this.stihiRuRootStore.stihiRuBanAuthorsStore.list.has(authorId)
+        !this.stihiRuRootStore.stihiRuBanAuthorsStore.bannedAuthors.has(
+          authorId,
+        )
       )
         poemHrefs.push(href);
     });
@@ -133,7 +135,9 @@ export class StihiRuPoemsStore {
     const filteredPoems = poemsArray.filter(
       ({ invite, authorId }) =>
         !invite &&
-        !this.stihiRuRootStore.stihiRuBanAuthorsStore.list.has(authorId),
+        !this.stihiRuRootStore.stihiRuBanAuthorsStore.bannedAuthors.has(
+          authorId,
+        ),
     );
 
     return filteredPoems.sort(sortPoemsDescData).map((p: SihiPoem) => p.href);

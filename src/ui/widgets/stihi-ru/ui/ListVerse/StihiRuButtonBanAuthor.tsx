@@ -13,12 +13,12 @@ interface Props {
  */
 export const StihiRuButtonBanAuthor = observer(({ poemHref }: Props) => {
   const {
-    stihiRuBanAuthorsStore: { list, addOrRemoveBadAuthorByPoemHref },
+    stihiRuBanAuthorsStore: { addOrRemoveBadAuthorByPoemHref, bannedAuthors },
     stihiRuPoemsStore: { poems },
   } = useStihiRuRootStore();
 
   const poem = poems.get(poemHref);
-  const authorBanned = poem ? list.has(poem.authorId) : false;
+  const authorBanned = poem ? bannedAuthors.has(poem.authorId) : false;
 
   return (
     <Tooltip label={authorBanned ? "Разбанить" : "Забанить"}>

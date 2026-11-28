@@ -1,13 +1,18 @@
 import { exec } from "child_process";
 import { type IpcMainEvent, shell } from "electron";
+import { parse } from "node-html-parser";
 
 import { BASE_URL_STIHI_RU } from "../lib/constants";
 
+import { bannedAuthorRepository } from "@main/entities/banned-author";
 import { StihiTracker } from "@main/features/StihiTracker/StihiTracker";
 
 import { CHANNELS } from "@shared/ipc/channels";
 import { wait } from "@shared/lib/helpers/wait";
 import { type IStatusAutoReadStihi } from "@shared/lib/types/stihi.types";
+import { fetchHtml } from "@main/features/lib/helpers/fetch";
+import { getGroupPoemsFromHtmlString } from "@shared/lib/helpers/getGroupPoemsFromHtmlString";
+import { getPoemsFromHtmlDoc } from "@shared/lib/helpers/getPoemsFromHtmlDoc";
 
 const stihiTracker = new StihiTracker();
 
@@ -57,6 +62,32 @@ export const stihiRuHandlers = {
    */
   [CHANNELS.STIHI_OPEN_AUTHOR]: (_: IpcMainEvent, authorId: string) => {
     shell.openExternal(`${BASE_URL_STIHI_RU}/avtor/${authorId}`);
+  },
+
+  /**
+   * Запрашивает список стихотворений по указанному URL.
+   *
+   * @param _ - Событие IPC. Не используется.
+   * @param url - Полный URL раздела стихотворений.
+   */
+  [CHANNELS.REQUEST_POEMS]: async (ipcMainEvent: IpcMainEvent, url: string) => {
+    try {
+      const htmlText = await fetchHtml(url);
+      const rootPage = parse(htmlText);
+      const poems = getPoemsFromHtmlDoc(rootPage as unknown as HTMLDocument);
+      // Отправить список стихотворений для фронта
+      ipcMainEvent.reply(CHANNELS.RECEIVE_POEMS, poems);
+      // Вычислить: Кто из авторов забанен?
+      const authorLogins = poems.map((poem) => poem.authorId);
+      const bannedAuthors = bannedAuthorRepository.filterBanned(authorLogins);
+      ipcMainEvent.reply(CHANNELS.RECEIVE_BAN_AUTHORS, bannedAuthors);
+    } catch (error) {
+      console.error("Error:", error);
+      ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
+        requestParam: CHANNELS.REQUEST_POEMS,
+        error,
+      });
+    }
   },
 
   /**

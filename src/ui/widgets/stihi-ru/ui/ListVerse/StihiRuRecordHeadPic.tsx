@@ -4,6 +4,9 @@ import { observer } from "mobx-react-lite";
 import { useStihiRuRootStore } from "@renderer/providers/stihi-ru/useStihiRuRootStore";
 
 type Props = {
+  /**
+   * Идентификатор автора
+   */
   authorId: string;
 };
 
@@ -12,10 +15,8 @@ type Props = {
  */
 export const StihiRuRecordHeadPic = observer(({ authorId }: Props) => {
   const {
-    stihiRuBanAuthorsStore: { list },
+    stihiRuBanAuthorsStore: { bannedAuthors },
   } = useStihiRuRootStore();
-  if (list.has(authorId)) return <IconBan size={14} />;
-
-  return null;
+  if (bannedAuthors.has(authorId)) return <IconBan size={14} />;
 });
 StihiRuRecordHeadPic.displayName = "StihiRuRecordHeadPic";

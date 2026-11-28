@@ -15,7 +15,7 @@ export const holidaysHandlers = {
     } catch (error) {
       console.error("Error:", error);
       ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
-        requestParam: CHANNELS.GET_BAN_AUTHORS,
+        requestParam: CHANNELS.RECEIVE_NAMES_OF_HOLIDAYS,
         error,
       });
     }

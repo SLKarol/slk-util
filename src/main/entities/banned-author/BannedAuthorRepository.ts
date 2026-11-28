@@ -87,4 +87,7 @@ class BannedAuthorRepository {
   }
 }
 
+/**
+ * Используется для работы с таблицей `banned_authors` в базе данных.
+ */
 export const bannedAuthorRepository = new BannedAuthorRepository();

@@ -8,21 +8,27 @@ import type { StihiRuRootStore } from "./stihi-ru-root-store";
  */
 export class StihiRuBanAuthorsStore {
   /**
-   * Список забаненных авторов
+   * Загруженные забаненные авторы
    */
-  list: Set<string> = new Set();
+  bannedAuthors: Set<string> = new Set();
+
+  /**
+   * Общее количество забаненных авторов
+   */
+  totalBannedCount: number = 0;
 
   constructor(private stihiRuRootStore: StihiRuRootStore) {
     makeObservable(this, {
       // observable
-      list: observable,
+      bannedAuthors: observable,
+      totalBannedCount: observable,
       // action
       addOrRemoveBadAuthorByPoemHref: action,
       addAuthor: action,
       removeAuthor: action,
       loadArrayBadAuthors: action,
+      setTotalBannedCount: action,
       // computed
-      countBadAuthors: computed,
       haveBadAuthors: computed,
     });
   }
@@ -32,22 +38,23 @@ export class StihiRuBanAuthorsStore {
    * @param badAuthors список забаненных авторов
    */
   loadArrayBadAuthors = (badAuthors: string[]) => {
-    this.list = new Set(badAuthors);
+    this.bannedAuthors = new Set(badAuthors);
   };
 
   /**
    * Проверяет, есть ли забаненные авторы в памяти
    */
   get haveBadAuthors() {
-    return this.list.size > 0;
+    return this.totalBannedCount > 0;
   }
 
   /**
-   * Количество забаненных авторов
+   * Устанавливает значение totalBannedCount
+   * @param totalBannedCount новое значение
    */
-  get countBadAuthors() {
-    return this.list.size;
-  }
+  setTotalBannedCount = (totalBannedCount: number) => {
+    this.totalBannedCount = totalBannedCount;
+  };
 
   /**
    * Добавляет или удаляет автора из списка забаненных по ссылке на стихотворение.
@@ -60,11 +67,13 @@ export class StihiRuBanAuthorsStore {
       this.stihiRuRootStore.stihiRuPoemsStore.poems.get(poemHref)?.authorId ??
       "";
 
-    if (this.list.has(authorId)) {
-      this.list.delete(authorId);
+    if (this.bannedAuthors.has(authorId)) {
+      this.bannedAuthors.delete(authorId);
+      this.totalBannedCount--;
       window.electronAPI.removeBanAuthor(authorId);
     } else {
-      this.list.add(authorId);
+      this.bannedAuthors.add(authorId);
+      this.totalBannedCount++;
       window.electronAPI.addBanAuthor(authorId);
     }
   };
@@ -77,10 +86,11 @@ export class StihiRuBanAuthorsStore {
     const authorId = this.extractStihiAuthorId(author);
     if (!authorId) return;
 
-    if (this.list.has(authorId)) {
+    if (this.bannedAuthors.has(authorId)) {
       notifications.show({ message: `Автор ${authorId} уже есть в списке` });
     } else {
-      this.list.add(authorId);
+      this.bannedAuthors.add(authorId);
+      this.totalBannedCount++;
       window.electronAPI.addBanAuthor(authorId);
     }
   };
@@ -112,10 +122,11 @@ export class StihiRuBanAuthorsStore {
    * @param author login автора
    */
   removeAuthor = (author: string) => {
-    if (!this.list.has(author)) {
+    if (!this.bannedAuthors.has(author)) {
       notifications.show({ message: `Автор ${author} не найден в списке` });
     } else {
-      this.list.delete(author);
+      this.bannedAuthors.delete(author);
+      this.totalBannedCount--;
       window.electronAPI.removeBanAuthor(author);
     }
   };

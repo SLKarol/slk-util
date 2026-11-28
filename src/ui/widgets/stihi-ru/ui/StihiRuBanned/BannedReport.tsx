@@ -12,7 +12,7 @@ import classes from "./StihiRuBanned.module.css";
  */
 export const BannedReport = observer(() => {
   const {
-    stihiRuBanAuthorsStore: { countBadAuthors },
+    stihiRuBanAuthorsStore: { totalBannedCount },
   } = useStihiRuRootStore();
   return (
     <Card withBorder radius="md" p="xl" className={classes.card}>
@@ -21,7 +21,7 @@ export const BannedReport = observer(() => {
       </Text>
       <Group gap="xl">
         <Text>Всего:</Text>
-        <Text>{countBadAuthors}</Text>
+        <Text>{totalBannedCount}</Text>
       </Group>
       <ButtonSaveForUBlock />
     </Card>

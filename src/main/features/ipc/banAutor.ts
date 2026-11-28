@@ -13,23 +13,6 @@ import { type ReceiveOperationAuthor } from "@shared/lib/types/electron-api";
  */
 export const banAuthorHandlers = {
   /**
-   * Обработчик запроса на получение списка заблокированных авторов.
-   */
-  [CHANNELS.GET_BAN_AUTHORS]: (ipcMainEvent: IpcMainEvent) => {
-    try {
-      // B-tree PRIMARY KEY в таблице WITHOUT ROWID уже возвращает записи в отсортированном виде
-      const bannedAuthors = bannedAuthorRepository.getAll();
-      ipcMainEvent.reply(CHANNELS.RECEIVE_BAN_AUTHORS, bannedAuthors);
-    } catch (error) {
-      console.error("Error:", error);
-      ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
-        requestParam: CHANNELS.GET_BAN_AUTHORS,
-        error,
-      });
-    }
-  },
-
-  /**
    * Обработчик для добавления автора в список заблокированных.
    */
   [CHANNELS.ADD_BAN_AUTHOR]: (event: IpcMainEvent, author: string) => {
@@ -97,6 +80,23 @@ export const banAuthorHandlers = {
       ipcMainEvent.reply(CHANNELS.SEND_POP_UP_ERROR, "Файл не сохранён");
       ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
         requestParam: CHANNELS.SAVE_BANS_AS_UBLOCK,
+        error,
+      });
+    }
+  },
+
+  /**
+   * Запрос количества забаненных авторов.
+   * Возвращает количество забаненных авторов в ответе.
+   */
+  [CHANNELS.REQUEST_BAN_AUTHORS_COUNT]: (event: IpcMainEvent) => {
+    try {
+      const count = bannedAuthorRepository.getCount();
+      event.reply(CHANNELS.RECEIVE_BAN_AUTHORS_COUNT, count);
+    } catch (error) {
+      console.error("Error:", error);
+      event.reply(CHANNELS.ERROR_MAIN, {
+        requestParam: CHANNELS.REQUEST_BAN_AUTHORS_COUNT,
         error,
       });
     }

@@ -1,5 +1,7 @@
 /**
  * Определение каналов IPC
+ * @description Когда я начинал писать утилиты, я не думал, что разрастётся.
+ * По-хорошему да, эти кнстанты неплохо было бы как-то оформить в некую структуру
  */
 export const CHANNELS = {
   /**
@@ -31,13 +33,17 @@ export const CHANNELS = {
   RECEIVE_SETTINGS: "RECEIVE_SETTINGS",
 
   /**
-   * Запрос на получение забаненных авторов
-   */
-  GET_BAN_AUTHORS: "GET_BAN_AUTHORS",
-  /**
    * Получение забаненных авторов
    */
   RECEIVE_BAN_AUTHORS: "RECEIVE_BAN_AUTHORS",
+  /**
+   * Запрос количества забаненных авторов
+   **/
+  REQUEST_BAN_AUTHORS_COUNT: "REQUEST_BAN_AUTHORS_COUNT",
+  /**
+   * Получение количества забаненных авторов
+   **/
+  RECEIVE_BAN_AUTHORS_COUNT: "RECEIVE_BAN_AUTHORS_COUNT",
 
   /**
    * Открыть в броузере стих
@@ -62,6 +68,13 @@ export const CHANNELS = {
    * Открыть страницу автора в броузере
    */
   STIHI_OPEN_AUTHOR: "STIHI_OPEN_AUTHOR",
+
+  /** Запрос стихов
+   **/
+  REQUEST_POEMS: "REQUEST_POEMS",
+  /** Получение стихов
+   **/
+  RECEIVE_POEMS: "RECEIVE_POEMS",
 
   /**
    * Проверка, что запущен указанный броузер

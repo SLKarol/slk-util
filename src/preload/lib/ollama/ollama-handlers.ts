@@ -67,11 +67,10 @@ export const createOllamaHandlers = () =>
         );
       };
     },
-
-    ollamaUpdateModelsComplete: (callback: (data: unknown) => void) => {
+    ollamaUpdateModelsComplete: (callback: () => void) => {
       // Создаём функцию‑обёртку для подписки
       const subscription = (event: IpcRendererEvent, ...args: unknown[]) =>
-        callback(args[0] as unknown);
+        callback();
       // Подписываемся на событие
       ipcRenderer.on(CHANNELS.OLLAMA_UPDATE_MODELS_COMPLETE, subscription);
 

@@ -4,7 +4,7 @@ import { observer } from "mobx-react-lite";
 import { useStihiRuRootStore } from "@renderer/providers/stihi-ru/useStihiRuRootStore";
 
 /**
- * Компонент для отображения чекбокса для скрытия забаненных fdnjhjd.
+ * Компонент для отображения чекбокса для скрытия забаненных авторов.
  */
 export const ListVerseCheckBan = observer(() => {
   const {

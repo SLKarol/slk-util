@@ -20,6 +20,7 @@ import {
   type OllamaAskProps,
   type OllamaUpdateRecordLog,
 } from "./ollama";
+import type { SihiPoem } from "./stihiru.types";
 
 /**
  * API для взаимодействия с Electron
@@ -65,11 +66,6 @@ export interface ElectronAPI {
    * Сохранить значение настройки
    */
   saveSetting: (settings: WriteSettingsProps) => void;
-
-  /**
-   * Запрос списка забаненных авторов
-   */
-  fetchBanAuthors: () => void;
 
   /**
    * Задать обработчик получения списка забаненных авторов.
@@ -151,6 +147,9 @@ export interface ElectronAPI {
    */
   requestStatusAutoReadStihi: () => void;
 
+  /**
+   * Получение статуса авто-читки произведений.
+   */
   receiveStatusAutoReadStihi: (
     callback: (statusAutoReadStihi: IStatusAutoReadStihi) => void,
   ) => () => void;
@@ -159,6 +158,19 @@ export interface ElectronAPI {
    * Остановить авто-читку произведений.
    */
   stopStihiAutoRead: () => void;
+
+  /**
+   * Запрос списка стихов из стихи.ру
+   * @param urlStihiRu Адрес раздела, где размещены стихи
+   * @returns
+   */
+  requestPoems: (urlStihiRu: string) => void;
+
+  /**
+   * Получение списка стихов из стихи.ру.
+   * @param callback Коллбэк, отвечающий за обработку полученной инфы
+   */
+  receivePoems: (callback: (poems: SihiPoem[]) => void) => () => void;
 
   /**
    * Получить строку статистики авто-читки от main процесса. Строка - возможно нужно будет как-то изменить этот тип.
@@ -391,6 +403,16 @@ export interface ElectronAPI {
    * @param callback коллбэк-функция, которая будет вызвана при завершении обновления моделей ollama
    */
   ollamaUpdateModelsComplete: (callback: () => void) => () => void;
+
+  /**
+   * Запросить количество забаненных авторов
+   */
+  requestBanAuthorsCount: () => void;
+
+  /**
+   * Получение количества забаненных авторов
+   */
+  receiveBanAuthorsCount: (callback: (count: number) => void) => () => void;
 }
 
 /**

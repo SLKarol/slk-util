@@ -6,8 +6,6 @@ import { parseStringToHTML } from "@shared/lib/helpers/parseStringToHTML";
 import { type ReceiveText } from "@shared/lib/types/electron-api";
 
 import { checkUrlStihiList } from "@renderer-features/stihi-ru/lib/checkUrlStihiList";
-import { checkUrlStihiPoems } from "@renderer-features/stihi-ru/lib/checkUrlStihiPoems";
-import { getPoemsListFromHtmlString } from "@renderer-features/stihi-ru/lib/getPoemsListFromHtmlString";
 
 import { useStihiRuRootStore } from "@renderer/providers/stihi-ru/useStihiRuRootStore";
 
@@ -18,7 +16,7 @@ export const useInitHandlers = () => {
   const {
     listChaptersStore: { handleChaptersData },
     stihiRuPoemsStore: { handlePoemsData },
-    stihiRuBanAuthorsStore: { loadArrayBadAuthors },
+    stihiRuBanAuthorsStore: { setTotalBannedCount, loadArrayBadAuthors },
     stihiRuUiStore: { setBrowserProcessName },
     reactionPoems: {
       onReceiveSetting,
@@ -29,7 +27,7 @@ export const useInitHandlers = () => {
 
   // Настроить обработчики событий запросов к сети
   useEffect(() => {
-    window.electronAPI.fetchBanAuthors();
+    window.electronAPI.requestBanAuthorsCount();
     window.electronAPI.fetchSettings();
     window.electronAPI.listInstalledOllamaModels();
 
@@ -40,15 +38,17 @@ export const useInitHandlers = () => {
             getGroupPoemsFromHtmlString(parseStringToHTML(textContent)),
           );
         }
-        if (checkUrlStihiPoems(requestParam as string)) {
-          handlePoemsData(getPoemsListFromHtmlString(textContent));
-        }
       },
     );
-    const unsubscribeOnReceiveBanAuthors =
-      window.electronAPI.onReceiveBanAuthors((authors) => {
-        loadArrayBadAuthors(authors);
+    const unsubscribeOnReceiveBanAuthorsCount =
+      window.electronAPI.receiveBanAuthorsCount((countBanAuthors) => {
+        setTotalBannedCount(countBanAuthors);
       });
+    const unsubscribeOnReceiveBanAuthors =
+      window.electronAPI.onReceiveBanAuthors((arrayBanAuthors) => {
+        loadArrayBadAuthors(arrayBanAuthors);
+      });
+
     const unsubscribeOnReceiveSetting = window.electronAPI.onReceiveSetting(
       (settings) => {
         setBrowserProcessName(settings.browserProcessName);
@@ -73,13 +73,19 @@ export const useInitHandlers = () => {
         processOllamaModelListResponse(listModels);
       });
 
+    const unsubscribeGetPoems = window.electronAPI.receivePoems((poems) => {
+      handlePoemsData(poems);
+    });
+
     return () => {
       unsubscribeOnReceiveText();
+      unsubscribeOnReceiveBanAuthorsCount();
       unsubscribeOnReceiveBanAuthors();
       unsubscribeOnReceiveSetting();
       unsubscribeOnReceiveOperationAuthor();
       unsubscribeOnResponseOllamaModel();
       unsubscribeOnResponseListOllamaModels();
+      unsubscribeGetPoems();
     };
   }, []);
 };

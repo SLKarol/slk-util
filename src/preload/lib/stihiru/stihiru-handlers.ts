@@ -7,16 +7,13 @@ import {
   type ReceiveStatisticBotData,
 } from "@shared/lib/types/electron-api";
 import { type IStatusAutoReadStihi } from "@shared/lib/types/stihi.types";
+import type { SihiPoem } from "@shared/lib/types/stihiru.types";
 
 /**
  * Создаёт объект с обработчиками событий для работы с Stihi.ru.
  */
 export const createStihiRuHandlers = () =>
   ({
-    fetchBanAuthors: () => {
-      ipcRenderer.send(CHANNELS.GET_BAN_AUTHORS);
-    },
-
     onReceiveBanAuthors: (callback) => {
       // Создаём функцию‑обёртку для подписки
       const subscription = (event: IpcRendererEvent, ...args: unknown[]) =>
@@ -110,6 +107,41 @@ export const createStihiRuHandlers = () =>
           CHANNELS.RECEIVE_STATISTIC_BOT,
           subscription,
         );
+      };
+    },
+
+    requestBanAuthorsCount: () => {
+      ipcRenderer.send(CHANNELS.REQUEST_BAN_AUTHORS_COUNT);
+    },
+
+    receiveBanAuthorsCount: (callback) => {
+      // Создаём функцию‑обёртку для подписки
+      const subscription = (_: IpcRendererEvent, ...args: unknown[]) =>
+        callback(args[0] as number);
+
+      // Подписываемся на событие
+      ipcRenderer.on(CHANNELS.RECEIVE_BAN_AUTHORS_COUNT, subscription);
+
+      // Возвращаем функцию отписки
+      return () => {
+        ipcRenderer.removeListener(
+          CHANNELS.RECEIVE_BAN_AUTHORS_COUNT,
+          subscription,
+        );
+      };
+    },
+    requestPoems: (url) => ipcRenderer.send(CHANNELS.REQUEST_POEMS, url),
+    receivePoems: (callback) => {
+      // Создаём функцию‑обёртку для подписки
+      const subscription = (_: IpcRendererEvent, ...args: unknown[]) =>
+        callback(args[0] as SihiPoem[]);
+
+      // Подписываемся на событие
+      ipcRenderer.on(CHANNELS.RECEIVE_POEMS, subscription);
+
+      // Возвращаем функцию отписки
+      return () => {
+        ipcRenderer.removeListener(CHANNELS.RECEIVE_POEMS, subscription);
       };
     },
   }) as ElectronAPI;

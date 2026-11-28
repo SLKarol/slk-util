@@ -49,7 +49,7 @@ export const initOllamaHandlers = async () => {
       } catch (error) {
         console.error("Error:", error);
         ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
-          requestParam: CHANNELS.GET_BAN_AUTHORS,
+          requestParam: CHANNELS.OLLAMA_ASK_MODEL,
           error,
         });
       }
@@ -62,7 +62,7 @@ export const initOllamaHandlers = async () => {
       } catch (error) {
         console.error("Error:", error);
         ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
-          requestParam: CHANNELS.GET_BAN_AUTHORS,
+          requestParam: CHANNELS.OLLAMA_RECEIVE_MODELS,
           error,
         });
       }
