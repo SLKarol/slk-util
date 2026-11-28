@@ -1,4 +1,4 @@
-import { makeAutoObservable } from "mobx";
+import { makeObservable, makeAutoObservable, observable, action } from "mobx";
 
 import { type SendSelectedToTelegramParams } from "@renderer-shared/types/commonTypes";
 import { type MediaRecordUi } from "@renderer-shared/types/media";
@@ -51,17 +51,15 @@ export class YaPlakalRootStore {
   sendTitle = false;
 
   /**
-   * Флаг, указывающий, что нужно отправлять название праздника
-   */
-  sendHolidayName = true;
-
-  /**
    * Создаёт экземпляр корневого хранилища.
    *
    * Инициализирует вложенные хранилища.
    */
   constructor() {
-    makeAutoObservable(this);
+    makeObservable(this, {
+      itemsToSend: observable,
+      setSendTitle: action,
+    });
 
     this.selectMaterialStore = new SelectMaterialStore();
     this.pager = new MediaPagerStore();

@@ -1,4 +1,4 @@
-import { makeAutoObservable } from "mobx";
+import { action, computed, makeObservable, observable } from "mobx";
 
 import { randomInt } from "@shared/lib/helpers/randomInt";
 
@@ -28,7 +28,19 @@ export class HolidaysStore {
   shouldWriteAboutHolidayWithAI = false;
 
   constructor() {
-    makeAutoObservable(this);
+    makeObservable(this, {
+      holidays: observable,
+      indxRandom: observable,
+      sendHolidayName: observable,
+      shouldWriteAboutHolidayWithAI: observable,
+
+      loadHolydays: action,
+      changeRandomHolyday: action,
+      toggleSendHolidayName: action,
+      setShouldWriteAboutHolidayWithAI: action,
+
+      selectedHoliday: computed,
+    });
   }
 
   /**
