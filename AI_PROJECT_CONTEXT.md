@@ -1,257 +1,141 @@
-# AI_PROJECT_CONTEXT.md — Контекст проекта slk-utils-electron
+# AI Project Context: slk-utils-electron
 
-## 1. Краткое описание проекта
+## Краткое описание проекта
 
-**slk-utils-electron** — это Electron-приложение (версия 1.2.0), разработанное Stanislav Karol. Проект представляет собой утилиту с несколькими функциональными модулями:
-- **StihiTracker** — трекер сайта stihi.ru (мониторинг стихов, бан авторов, отзывы)
-- **Reddit интеграция** — парсинг и отправка постов из Reddit в Telegram
-- **Telegram Bot** — бот для отправки контента в группы
-- **Ollama AI** — интеграция с локальными LLM-моделями Ollama
-- **WireGuard Tunnel** — настройка WireGuard туннелей
-- **YaPlakal** — парсинг Яндекс.Плакаль
+**slk-utils-electron** — Electron-приложение (версия 1.2.2) для работы с контентом, разработанное Stanislav Karol. Приложение объединяет несколько функциональных модулей: работа со стихами, интеграция с Reddit, Telegram-бот, WireGuard туннели и другие утилиты.
 
-Проект использует современный стек технологий и следует архитектурным принципам Feature-Sliced Design (FSD).
+## Стек технологий
 
----
+- **Runtime:** Electron 45.5.0
+- **UI Framework:** React 19.3.1 + TypeScript 4.8.4
+- **State Management:** MobX 7.1.8
+- **Build Tool:** Vite 8.4.0
+- **UI Library:** Mantine 9.8.2
+- **Database:** better-sqlite3 13.2.0
+- **API Clients:** snoowrap (Reddit), telegraf (Telegram), ollama (AI)
+- **Routing:** React Router 7.18.7
 
-## 2. Стек технологий
+## FSD Архитектура
 
-| Технология | Версия/Тип |
-|------------|------------|
-| Electron | 45.3.4 |
-| React | 19.3.1 |
-| TypeScript | ~4.8.4 |
-| MobX | 7.1.7 |
-| Vite | 8.3.8 |
-| Mantine UI | 9.8.1 |
-| React Router | 7.18.5 |
-| Telegraf (Telegram Bot) | 4.16.3 |
-| Snoowrap (Reddit API) | 1.23.0 |
-| Ollama SDK | 0.6.4 |
+### Слои проекта
 
-**Инструменты сборки:**
-- Electron Forge 8.0.1
-- ESLint + Prettier
-- PostCSS
+| Слой | Путь | Назначение |
+|------|------|------------|
+| `app` | `src/app.tsx` | Основной файл приложения |
+| `pages` | `src/ui/pages/*` | Страницы приложения (Home, Ollama, RedditPage, Settings, StihiRu, WireguardTunnel, YaPage) |
+| `widgets` | `src/ui/widgets/*` | Переиспользуемые виджеты (holidays, ollama, reddit, settings, stihi-ru, wire-guard-tunnel, ya-plakal) |
+| `features` | `src/ui/features/*` | Фичи/модули, специфичные для страниц или функциональности |
+| `entities` | `src/main/entities/*` | Доменные сущности и репозитории |
+| `shared` | `src/shared/*` | Общий код между процессами (IPC, типы, утилиты) |
 
----
+### Сегменты внутри слайсов
 
-## 3. Дерево FSD (слои и ключевые слайсы)
+- **ui** — React UI компоненты
+- **model** — MobX стори, модели данных
+- **lib** — Утилиты и хелперы
+- **config** — Конфигурация (меню, маршруты)
+- **providers** — React Context + MobX провайдеры
 
-```
-src/
-├── main.ts                          # Точка входа main процесса
-├── preload.ts                       # Точка входа preload
-├── renderer.ts                      # Точка входа renderer процесса
-│
-├── main/                            # Electron main процесс (backend)
-│   ├── features/                    # Бизнес-логика, IPC-хендлеры
-│   │   ├── ipc/                     # IPC-хендлеры по доменам
-│   │   │   ├── banAutor.ts
-│   │   │   ├── holidays.ts
-│   │   │   ├── media.ts
-│   │   │   ├── ollama.ts
-│   │   │   ├── reddit.ts
-│   │   │   ├── request.ts
-│   │   │   ├── settings.ts          # Сервис настроек (читает/пишет JSON-файл)
-│   │   │   ├── stihiRu.ts
-│   │   │   ├── telegram.ts
-│   │   │   ├── wireGuardTunnel.ts
-│   │   │   └── yaplakal.ts
-│   │
-│   ├── entities/                    # Сущности (доменная модель)
-│   │   └── TODO: Заполнить доменными сущностями
-│   │
-│   └── shared/                      # Общий код для main процесса
-│
-├── preload/                        # Preload скрипт (требование electron-forge)
-│   ├── handlers.ts                 # Общий экспорт хендлеров
-│   ├── lib/
-│   │   ├── error/
-│   │   │   └── error-handler.ts
-│   │   ├── holidays/
-│   │   │   └── holidays-handlers.ts
-│   │   ├── media/
-│   │   │   └── media-handler.ts
-│   │   ├── menu/
-│   │   │   └── menu-handlers.ts.ts
-│   │   ├── messages/
-│   │   │   └── messages-handlers.ts
-│   │   ├── ollama/
-│   │   │   └── ollama-handlers.ts
-│   │   ├── reddit/
-│   │   │   └── reddit-handlers.ts
-│   │   ├── request/
-│   │   │   └── request-handlers.ts
-│   │   ├── settings/
-│   │   │   ├── settings-handlers.ts
-│   │   │   └── settings-tunnel-handlers.ts
-│   │   ├── stihiru/
-│   │   │   └── stihiru-handlers.ts
-│   │   ├── telegram/
-│   │   │   └── index.ts
-│   │   └── yaplakal/
-│   │       └── yaplakal-handlers.ts
-│   └── TODO: Документировать организацию preload-хендлеров
-│
-├── ui/                              # Electron renderer процесс (frontend)
-│   ├── pages/                       # Страницы (routes)
-│   │   ├── Home/
-│   │   │   ├── HomePage.tsx
-│   │   │   └── lib/routeConstants.ts
-│   │   ├── Ollama/OllamaPage.tsx
-│   │   ├── RedditPage/
-│   │   ├── Settings/
-│   │   ├── StihiRu/StihiRu.tsx
-│   │   ├── WireguardTunnel/
-│   │   └── YaPage/
-│   │
-│   ├── widgets/                     # Компоненты (reusable UI)
-│   │   ├── holidays/
-│   │   ├── ollama/
-│   │   ├── reddit/
-│   │   ├── settings/
-│   │   ├── stihi-ru/
-│   │   ├── wire-guard-tunnel/
-│   │   └── yaplakal/
-│   │
-│   ├── features/                    # Фичи (доменные модули)
-│   │   ├── model/                   # MobX store-объекты
-│   │   ├── ui/                      # UI-компоненты фич
-│   │   ├── lib/                     # Бизнес-логика
-│   │   └── config/                  # Конфигурация
-│   │
-│   ├── providers/                   # React контекстные провайдеры
-│   │   ├── ollama/
-│   │   ├── reddit/
-│   │   ├── stihi-ru/
-│   │   ├── wire-guard-tunnel/
-│   │   └── ya-plakal/
-│   │
-│   └── shared/                      # Общий код для renderer
-│       └── lib/
-│           ├── config.ts
-│           ├── dateTime.ts
-│           ├── formatBytes.ts
-│           ├── getImageSizeFromDataURL.ts
-│           ├── string.ts
-│           └── types/
-│
-└── shared/                          # Общий код для обоих процессов
-    └── lib/
-        ├── constants.ts
-        ├── helpers/
-        │   ├── execPromise.ts
-        │   ├── generateUrlStihiListForDate.ts
-        │   ├── getGroupPoemsFromHtmlString.ts
-        │   ├── getPoemsFromHtmlDoc.ts
-        │   ├── parseStringToHTML.ts
-        │   ├── randomInt.ts
-        │   └── wait.ts
-        └── types/
-            ├── app-settings.ts
-            ├── common.ts
-            ├── electron-api.ts
-            ├── htmlPageInfo.ts
-            ├── media.ts
-            ├── ollama.ts
-            ├── sendFile.ts
-            ├── settings.type.ts
-            ├── stihi.types.ts
-            ├── stihiru.types.ts
-            └── tunnel.ts
-```
+### Правило импортов
 
----
+Импорты выполняются только **вниз по слоям** через алиасы:
 
-## 4. Правила FSD, которым следует проект
-
-### 4.1 Слои (Layers)
-- **main/** — backend логика (Electron main процесс)
-- **ui/** — frontend логика (Electron renderer процесс)
-- **shared/** — общий код, доступный обоим процессам
-
-### 4.2 Сегменты (Segments) внутри слайсов
-- **model/** — state management (MobX store-объекты)
-- **ui/** — React-компоненты
-- **lib/** — бизнес-логика, хендлеры
-- **config/** — конфигурация (константы, настройки)
-- **helpers/** — вспомогательные функции
-- **types/** — TypeScript типы
-- **providers/** — React контекстные провайдеры
-
-### 4.3 Правило импортов
-Импорты идут **только вниз по слоям**:
-- `main` → `shared` (общий код для backend)
-- `ui` → `pages`, `widgets`, `features`, `providers`, `shared` (frontend слои)
-- Внутри `features`: `model` → `lib` → `config`
-
-**Кросс-импорты между слайсами одного слоя запрещены.**
-
-### 4.4 @x-нотация для импорта
 ```typescript
-@main/*          → ./src/main/*
-@preload/*       → ./src/preload/*
-@shared/*        → ./src/shared/*
-@pages/*         → ./src/ui/pages/*
-@renderer-features/* → ./src/ui/features/*
-@renderer-shared/*  → ./src/ui/shared/*
-@widgets/*       → ./src/ui/widgets/*
+// ✅ Корректно
+import { something } from '@shared/lib/helpers';
+import { featureModel } from '@renderer-features/feature-name/model';
+import { widget } from '@widgets/widget-name';
+
+// ❌ Нарушение правила
+import { something } from '../pages/some-page'; // cross-import между слайсами одного уровня
 ```
 
----
+### Алиасы (tsconfig.json)
 
-## 5. Правила сохранения файлов
+| Алиас | Путь |
+|-------|------|
+| `@main/*` | `./src/main/*` |
+| `@preload/*` | `./src/preload/*` |
+| `@shared/*` | `./src/shared/*` |
+| `@pages/*` | `./src/ui/pages/*` |
+| `@renderer-features/*` | `./src/ui/features/*` |
+| `@renderer-shared/*` | `./src/ui/shared/*` |
+| `@renderer/*` | `./src/ui/*` |
+| `@widgets/*` | `./src/ui/widgets/*` |
 
-| Тип файла | Куда сохранять | Пример пути |
-|-----------|----------------|-------------|
-| Новый компонент (React) | `src/ui/widgets/\u003cимя\u003e/ui/` | `src/ui/widgets/new-feature/ui/NewFeature.tsx` |
-| Новая фича (действие) | `src/ui/features/\u003cимя\u003e/lib/` и `ui/` | `src/ui/features/new-feature/lib/handler.ts`, `src/ui/features/new-feature/ui/NewFeaturePage.tsx` |
-| Новая сущность (доменная модель) | `src/main/entities/` или `src/ui/features/\u003cимя\u003e/model/` | `src/main/entities/user/UserEntity.ts`, `src/ui/features/stihi/model/stihi-store.ts` |
-| Общая инфраструктура/UI-кит/утилиты | `src/shared/lib/` | `src/shared/lib/utils/helper.ts` |
-| Используется одной страницей | В слайс этой страницы | `src/ui/pages/Home/components/HomeSpecificComponent.tsx` |
-| Конфигурация | Сегмент `config` соответствующего слоя или через сервис настроек `src/main/features/ipc/settings.ts` (хранится в JSON-файле) | `src/ui/features/new-feature/config/constants.ts` |
-| Типы (TypeScript) | Сегмент `types` соответствующего слоя | `src/shared/lib/types/new-type.ts` |
-| Хелперы/утилиты | Сегмент `helpers` соответствующего слоя | `src/ui/shared/lib/helpers/formatDate.ts` |
-| IPC-хендлеры (Electron) | `src/main/features/ipc/` или `src/preload/lib/\u003cдомен\u003e/` | `src/main/features/ipc/media.ts`, `src/preload/lib/stihi/stihi-handlers.ts` |
-| Меню Electron | `src/main/menu/` | `src/main/menu/index.ts` |
-| Preload-хендлеры | `src/preload/lib/\u003cдомен\u003e/` | См. [`preload/ORGANIZATION.md`](./preload/ORGANIZATION.md) |
+## Правила сохранения файлов
 
----
+### 1. Новый UI компонент (используется на нескольких страницах)
+→ `src/ui/widgets/[component-name]/`
 
-## 6. Примечания к архитектуре
+### 2. Новый UI компонент (специфичен для одной страницы)
+→ `src/ui/features/[page-name]/ui/`
 
-- **`src/main/entities/`** — пока пуст, планируется заполнение доменными сущностями
-- **Конфигурация** — приходит через сервис настроек: `src/main/features/ipc/settings.ts`, данные хранятся в JSON-файле `app.getPath("userData") + "settings.json"` (путь: `C:\Users\{User}\AppData\Roaming\slk-utils\settings.json`)
-- **Вы работаете в слоях `features`**, а не в `entities`
-- **`preload.ts`** — требование electron-forge, документация организации хендлеров в [`preload/ORGANIZATION.md`](./preload/ORGANIZATION.md)
-- **`src/main/menu/`** — единственное место для Electron-меню (`menu/index.ts`)
+### 3. Новая фича (действие пользователя)
+→ `src/ui/features/[feature-name]/`
+   - `model/` — модели данных
+   - `ui/` — UI компоненты
+   - `lib/` — утилиты
 
----
+### 4. Новая сущность (доменная модель)
+→ `src/main/entities/[entity-name]/`
+   - `index.ts` — экспорты
+   - `[EntityName]Repository.ts` — репозиторий
 
-## 7. Список прочитанных ключевых файлов
+### 5. Общая инфраструктура / UI-кит / утилиты
+→ `src/shared/lib/`
+
+### 6. Типы данных
+→ `src/shared/types/`
+
+### 7. База данных
+→ `src/shared/db/`
+
+### 8. Если используется только одной страницей (FSD v2.1)
+→ В слайс этой страницы: `src/ui/features/[page-name]/`
+
+## Ключевые файлы проекта
 
 | Файл | Путь | Назначение |
 |------|------|------------|
-| README.md | `D:\source\slk-utils-electron\README.md` | Краткое описание проекта |
-| package.json | `D:\source\slk-utils-electron\package.json` | Зависимости, скрипты, алиасы |
-| tsconfig.json | `D:\source\slk-utils-electron\tsconfig.json` | Настройки TypeScript, алиасы импорта |
-| FSD.txt | `D:\source\slk-utils-electron\FSD.txt` | Документация FSD-структуры (напоминание) |
-| vite.renderer.config.ts | `D:\source\slk-utils-electron\vite.renderer.config.ts` | Vite конфиг для renderer с алиасами |
-| src/shared/lib/index.ts | `src/shared/lib/index.ts` | Экспорт общих утилит |
-| src/ui/shared/lib/index.ts | `src/ui/shared/lib/index.ts` | Экспорт UI-утилит |
-| src/ui/features/model/root-store.ts | `src/ui/features/model/root-store.ts` | Корневой MobX стор |
-| src/main/features/ipc/settings.ts | `src/main/features/ipc/settings.ts` | Сервис настроек (JSON-файл) |
+| `package.json` | `D:\source\slk-utils-electron\package.json` | Зависимости, скрипты, алиасы |
+| `README.md` | `D:\source\slk-utils-electron\README.md` | Описание проекта |
+| `tsconfig.json` | `D:\source\slk-utils-electron\tsconfig.json` | Настройки TypeScript, алиасы |
+| `vite.main.config.ts` | `D:\source\slk-utils-electron\vite.main.config.ts` | Vite конфиг для main процесс |
+| `vite.preload.config.ts` | `D:\source\slk-utils-electron\vite.preload.config.ts` | Vite конфиг для preload |
+| `vite.renderer.config.ts` | `D:\source\slk-utils-electron\vite.renderer.config.ts` | Vite конфиг для renderer |
+| `forge.config.ts` | `D:\source\slk-utils-electron\forge.config.ts` | Electron Forge конфиг |
+
+## Скрипты
+
+```bash
+npm run db:init          # Инициализация БД
+npm run db:migrate       # Миграция БД (бан-авторов)
+npm run start            # Запуск разработки
+npm run package          # Сборка для Linux/Windows/macOS
+npm run make             # Создание installer (Windows)
+npm run publish          # Публикация на GitHub Releases
+npm run lint             # Проверка кода ESLint
+```
+
+## Особенности архитектуры
+
+- **Electron Forge** — инструмент сборки
+- **IPC-каналы** — коммуникация между процессами через `@shared/ipc`
+- **MobX** — управление состоянием с реактивными стори
+- **React Router** — клиентская навигация
+- **Mantine** — UI библиотека с готовыми компонентами
+- **@x-нотация** — использование алиасов уровня проекта (`@renderer/*`)
+
+## Вопросы для уточнения
+
+1. **Есть ли специфичные правила именования файлов** внутри слайсов (например, `components` vs `ui`, `models` vs `model`)? → **Нет**, используется стандартная структура FSD.
+2. **Используются ли тесты** (jest, vitest, Cypress)? → **Нет**, юнит-тестов нет.
+3. **Есть ли документация по API** или внешним сервисам (Reddit, Telegram, Ollama)? → **Из интернета** (официальная документация: snoowrap, telegraf, ollama).
+4. **Требуется ли соблюдение определённого стиля кода** (Prettier конфиг, ESLint правила)? → **ESLint правила** (конфигурация в `.eslintrc.json`).
+5. **Есть ли требования к обработке ошибок** и логированию в разных процессах? → Требует уточнения.
 
 ---
 
-## 8. Контакты и лицензия
-
-**Автор:** Stanislav Karol  
-**Email:** slsinitsin@gmail.com  
-**Лицензия:** MIT  
-
----
-
-*Файл создан: \`(текущая дата)\`*  
-*Версия проекта: 1.2.0*
+*Файл создан: AI-ассистент*
+*Последнее обновление: текущее время*
