@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { ForgeConfig } from "@electron-forge/shared-types";
 import { MakerSquirrel } from "@electron-forge/maker-squirrel";
 import { MakerZIP } from "@electron-forge/maker-zip";
@@ -14,6 +16,21 @@ const config: ForgeConfig = {
     extraResource: ["./src/resources"],
   },
   rebuildConfig: {},
+  hooks: {
+    packageAfterCopy: async (_config, buildPath) => {
+      const modules = ["better-sqlite3", "bindings", "file-uri-to-path"];
+      const sourceNodeModules = path.resolve(process.cwd(), "node_modules");
+      const destNodeModules = path.join(buildPath, "node_modules");
+
+      for (const mod of modules) {
+        const src = path.join(sourceNodeModules, mod);
+        const dest = path.join(destNodeModules, mod);
+        if (fs.existsSync(src)) {
+          fs.cpSync(src, dest, { recursive: true });
+        }
+      }
+    },
+  },
   makers: [
     new MakerSquirrel({
       name: "SlkUtils", // Имя для ярлыка и реестра Windows
@@ -26,11 +43,8 @@ const config: ForgeConfig = {
   plugins: [
     new AutoUnpackNativesPlugin({}),
     new VitePlugin({
-      // `build` can specify multiple entry builds, which can be Main process, Preload scripts, Worker process, etc.
-      // If you are familiar with Vite configuration, it will look really familiar.
       build: [
         {
-          // `entry` is just an alias for `build.lib.entry` in the corresponding file of `config`.
           entry: "src/main.ts",
           config: "vite.main.config.ts",
           target: "main",
@@ -48,8 +62,6 @@ const config: ForgeConfig = {
         },
       ],
     }),
-    // Fuses are used to enable/disable various Electron functionality
-    // at package time, before code signing the application
     new FusesPlugin({
       version: FuseVersion.V1,
       [FuseV1Options.RunAsNode]: false,
