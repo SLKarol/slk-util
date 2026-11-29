@@ -97,9 +97,9 @@ export class StihiRuRootStore {
    */
   banAllVisibleAuthors = () => {
     const { poems } = this.stihiRuPoemsStore;
-    const { addAuthor, list } = this.stihiRuBanAuthorsStore;
+    const { addAuthor, bannedAuthors } = this.stihiRuBanAuthorsStore;
     poems.forEach(({ authorId }) => {
-      if (!list.has(authorId)) {
+      if (!bannedAuthors.has(authorId)) {
         addAuthor(authorId);
       }
     });
