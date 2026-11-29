@@ -1,4 +1,4 @@
-import { makeObservable, makeAutoObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, computed } from "mobx";
 
 import { type SendSelectedToTelegramParams } from "@renderer-shared/types/commonTypes";
 import { type MediaRecordUi } from "@renderer-shared/types/media";
@@ -58,7 +58,16 @@ export class YaPlakalRootStore {
   constructor() {
     makeObservable(this, {
       itemsToSend: observable,
+      sendTitle: observable,
+      groupSend: observable,
+
+      sendSelectedToTelegram: action,
       setSendTitle: action,
+      toggleItemSelect: action,
+      setGroupSendFalse: action,
+      selectMaterialStore: observable,
+
+      mediaRecords: computed,
     });
 
     this.selectMaterialStore = new SelectMaterialStore();

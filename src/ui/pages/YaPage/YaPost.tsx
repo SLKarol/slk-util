@@ -9,19 +9,23 @@ import {
   YaToolbarSelected,
 } from "@renderer/widgets/yaplakal/ui/post-material";
 
+import commonStyles from "@renderer-shared/ui/containers.module.css";
+
 /**
  * Списки выбранного для отправки
  */
 export const YaPost = () => {
   return (
-    <>
+    <div className={commonStyles.containerTabContent}>
       <YaCountSelected />
       <SelectHoliday />
       <ShouldWriteAboutHolidayWithAICheckbox />
       <YaToolbarSelected />
-      <ListMedia>
-        <YaListPostMedia />
-      </ListMedia>
-    </>
+      <div className={commonStyles.containerOverFlow}>
+        <ListMedia>
+          <YaListPostMedia />
+        </ListMedia>
+      </div>
+    </div>
   );
 };

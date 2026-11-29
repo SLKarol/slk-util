@@ -1,0 +1,35 @@
+/* Станица сущности. 
+Занимает по высоте всё пространство, имеет тулбар и контент */
+.pageWithToolbar {
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+/* Основной контент страницы */
+.containerMainContent {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Контейнер для содержимого таба */
+.containerTabContent {
+  height: 100%;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Контейнер с заданным overflow: auto; */
+.containerOverFlow {
+  flex-grow: 1;
+  overflow: auto;
+}
+
+/* Контейнер с заданным overflow: auto; и */
+.containerOverFlowFullHeight {
+  height: 100%;
+  overflow: auto;
+}

@@ -8,13 +8,16 @@ export const RedditMoreNews = observer(() => {
     redditReceiveNextRecords,
     redditUserSelectedStore: { after },
     busy,
+    mediaRecords,
   } = useRedditRootStore();
 
-  return (
-    <MoreDownload
-      onClick={redditReceiveNextRecords}
-      disabled={!after || busy}
-    />
-  );
+  if (mediaRecords.length > 0)
+    return (
+      <MoreDownload
+        onClick={redditReceiveNextRecords}
+        disabled={!after || busy}
+      />
+    );
+  return null;
 });
 RedditMoreNews.displayName = "RedditMoreNews";

@@ -8,21 +8,25 @@ import {
   YaPager,
 } from "@renderer/widgets/yaplakal/ui/select-material";
 
+import commonStyles from "@renderer-shared/ui/containers.module.css";
+
 /**
  * Раздел выбора материалов.
  */
 export const YaSelectMaterials = () => {
   return (
-    <>
+    <div className={commonStyles.containerTabContent}>
       <Group gap="xs" align="flex-end" mb="1rem">
         <InputUrl />
         <DownloadTopic />
       </Group>
       <YaPager />
-      <ListMedia>
-        <YaListMedia />
-      </ListMedia>
+      <div className={commonStyles.containerOverFlow}>
+        <ListMedia>
+          <YaListMedia />
+        </ListMedia>
+      </div>
       <YaPager />
-    </>
+    </div>
   );
 };

@@ -13,13 +13,19 @@ import { SettingsForm } from "@renderer/widgets/wire-guard-tuennel/ui/SettingsFo
 
 import { useInitHandlers } from "./helpers/useInitHandlers";
 
+import styles from "@renderer-shared/ui/containers.module.css";
+
 /**
  * Главная страница настройки WireGuard
  */
 export const WireguardTunnel = () => {
   useInitHandlers();
   return (
-    <Container size="lg" pb="1rem">
+    <Container
+      size="lg"
+      pb="1rem"
+      className={styles.containerOverFlowFullHeight}
+    >
       <SettingsForm>
         <Flex gap="0.1rem" my={10}>
           <OnlyThisDomains />

@@ -18,7 +18,7 @@ type Props = {
  */
 export const MoreDownload = ({ disabled, onClick }: Props) => {
   return (
-    <Flex justify="space-between" align="center">
+    <Flex justify="space-between" align="center" mt="1rem">
       <ActionIconCloudDownload disabled={disabled} onClick={onClick} />
       <ActionIconCloudDownload disabled={disabled} onClick={onClick} />
     </Flex>
