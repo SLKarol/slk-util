@@ -4,6 +4,7 @@ import {
   RedditMoreNews,
   RedditMySubscribes,
   RedditSearchChannels,
+  CountSelectRedditMedia,
 } from "@renderer/widgets/reddit/ui";
 import { ListMedia } from "@renderer/widgets/shared/ui";
 
@@ -20,6 +21,7 @@ export const RedditSelectMaterials = () => {
         <RedditSearchChannels />
         <RedditMySubscribes className={styles.row2} />
         <RedditGetNewRecords />
+        <CountSelectRedditMedia />
       </div>
       <div className={commonStyles.containerOverFlow}>
         <ListMedia>

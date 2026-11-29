@@ -2,6 +2,7 @@ import { Group } from "@mantine/core";
 
 import { ListMedia } from "@renderer/widgets/shared/ui";
 import {
+  CountSelectYandexMedia,
   DownloadTopic,
   InputUrl,
   YaListMedia,
@@ -20,6 +21,7 @@ export const YaSelectMaterials = () => {
         <InputUrl />
         <DownloadTopic />
       </Group>
+      <CountSelectYandexMedia />
       <YaPager />
       <div className={commonStyles.containerOverFlow}>
         <ListMedia>
