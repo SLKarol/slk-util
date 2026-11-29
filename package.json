@@ -50,12 +50,12 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
-    "@mantine/carousel": "^9.8.2",
-    "@mantine/core": "^9.8.2",
-    "@mantine/dates": "^9.8.2",
-    "@mantine/form": "^9.8.2",
-    "@mantine/hooks": "^9.8.2",
-    "@mantine/notifications": "^9.8.2",
+    "@mantine/carousel": "^9.8.3",
+    "@mantine/core": "^9.8.3",
+    "@mantine/dates": "^9.8.3",
+    "@mantine/form": "^9.8.3",
+    "@mantine/hooks": "^9.8.3",
+    "@mantine/notifications": "^9.8.3",
     "@tabler/icons-react": "^3.53.0",
     "better-sqlite3": "^13.2.0",
     "cidr-tools": "^13.0.4",
