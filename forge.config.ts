@@ -14,6 +14,7 @@ const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
     extraResource: ["./src/resources"],
+    icon: "./assets/icon", // Путь к иконке без расширения
   },
   rebuildConfig: {},
   hooks: {
@@ -35,10 +36,19 @@ const config: ForgeConfig = {
     new MakerSquirrel({
       name: "SlkUtils", // Имя для ярлыка и реестра Windows
       setupExe: "SlkUtilsSetup.exe",
+      setupIcon: path.resolve(__dirname, "assets", "icon.ico"),
     }),
     new MakerZIP({}, ["darwin"]),
-    new MakerRpm({}),
-    new MakerDeb({}),
+    new MakerRpm({
+      options: {
+        icon: path.resolve(__dirname, "assets", "icon.png"),
+      },
+    }),
+    new MakerDeb({
+      options: {
+        icon: path.resolve(__dirname, "assets", "icon.png"),
+      },
+    }),
   ],
   plugins: [
     new AutoUnpackNativesPlugin({}),

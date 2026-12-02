@@ -1,6 +1,6 @@
 {
   "name": "slk-utils",
-  "productName": "slk-utils-webpack",
+  "productName": "slk-utils",
   "version": "1.2.2",
   "description": "Возможно, это превратится в неплохую утилиту",
   "main": ".vite/build/main.cjs",

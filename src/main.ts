@@ -16,7 +16,15 @@ if (started) {
   app.quit();
 }
 
-app.setAppUserModelId("SlkUtils");
+if (app.isPackaged) {
+  app.setAppUserModelId("com.squirrel.SlkUtils.SlkUtils");
+}
+
+const getIconPath = () => {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, "assets", "icon.ico")
+    : path.join(app.getAppPath(), "assets", "icon.ico");
+};
 
 const isDevelopment =
   process.env.NODE_ENV === "development" || process.env.DEBUG_PROD === "true";
@@ -31,6 +39,7 @@ const createWindow = (windowState: State) => {
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
     },
+    icon: getIconPath(),
   });
   windowState.manage(mainWindow);
 
