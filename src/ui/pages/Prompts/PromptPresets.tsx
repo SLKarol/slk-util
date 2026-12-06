@@ -1,6 +1,12 @@
+import { Text } from "@mantine/core";
+
 /**
  * Вывод настроек промптов
  */
 export const PromptPresets = () => {
-  return <div>PromptPresets</div>;
+  return (
+    <>
+      <Text>Шаблоны промпта</Text>
+    </>
+  );
 };

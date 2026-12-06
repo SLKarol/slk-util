@@ -12,11 +12,11 @@ import {
   ActionIcon,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { modals } from "@mantine/modals";
 import { IconCheck, IconArrowBackUp, IconTrash } from "@tabler/icons-react";
 
 import { type PromptCategoryStore } from "@renderer-features/model/prompt-category";
 import { usePromptsRootStore } from "@renderer/providers/prompts";
+import { ActionButtonDelete } from "@renderer/widgets/shared/ui";
 
 type Props = {
   /**
@@ -77,22 +77,6 @@ export const PromptCategoryCard = observer(({ category }: Props) => {
     form.resetDirty(normalizedValues);
   };
 
-  /* Функция вызова модального окна подтверждения */
-  const openDeleteModal = () =>
-    modals.openConfirmModal({
-      title: "Удаление категории",
-      centered: true,
-      children: (
-        <Text size="sm">
-          Вы уверены, что хотите удалить категорию <b>«{currentName}»</b>? Это
-          действие нельзя отменить.
-        </Text>
-      ),
-      labels: { confirm: "Удалить", cancel: "Отмена" },
-      confirmProps: { color: "red" },
-      onConfirm: () => remove(category.id),
-    });
-
   return (
     <Card shadow="sm" padding="lg" radius="md" withBorder mb="1rem">
       <form onSubmit={form.onSubmit(handleSave)}>
@@ -118,19 +102,10 @@ export const PromptCategoryCard = observer(({ category }: Props) => {
           />
 
           <Group justify="space-between" mt="xs">
-            <Tooltip label="Удалить категорию" withArrow>
-              <ActionIcon
-                type="button"
-                variant="light"
-                color="red"
-                size="lg"
-                aria-label="Удалить категорию"
-                disabled={busy}
-                onClick={openDeleteModal}
-              >
-                <IconTrash size={18} stroke={1.5} />
-              </ActionIcon>
-            </Tooltip>
+            <ActionButtonDelete
+              onConfirm={() => remove(category.id)}
+              message={`Вы уверены, что хотите удалить категорию "${category.name}"?\nЭто действие необратимо.`}
+            />
 
             <Group gap="xs">
               <Button
