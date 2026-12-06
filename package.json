@@ -55,7 +55,6 @@
     "@mantine/dates": "^9.9.0",
     "@mantine/form": "^9.9.0",
     "@mantine/hooks": "^9.9.0",
-    "@mantine/modals": "^9.9.0",
     "@mantine/notifications": "^9.9.0",
     "@tabler/icons-react": "^3.55.0",
     "better-sqlite3": "^13.2.0",
