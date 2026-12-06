@@ -1,16 +1,20 @@
 import { Stack } from "@mantine/core";
 import { Link, useParams } from "react-router-dom";
 
-import { SETTINGS_MENU } from "../lib/constants";
+import styles from "./StackWithMenu.module.css";
 
-import styles from "./SettingsMenu.module.css";
+interface StackWithMenuProps {
+  menuItems: { label: string; link: string }[];
+}
 
-export const SettingsMenu = () => {
+/**
+ * Компонент, который отображает стек и меню  внутри него
+ */
+export const StackWithMenu = ({ menuItems }: StackWithMenuProps) => {
   const { setting = "" } = useParams();
-
   return (
     <Stack gap="xs">
-      {SETTINGS_MENU.map(({ label, link }) => (
+      {menuItems.map(({ label, link }) => (
         <Link
           key={link}
           className={styles.link}

@@ -7,3 +7,5 @@ export * from "./ListMedia";
 export * from "./MediaResourceCard/MediaResourceCard";
 export * from "./MediaResourceCard/MediaResourceCardForPost";
 export * from "./SaveSettings";
+export * from "./WhenNotSelectSetting";
+export * from "./StackWithMenu";
