@@ -48,7 +48,7 @@ class PromptCategoryRepository {
     const db = getDatabase();
     return db
       .prepare(
-        `SELECT id, name, description FROM prompt_categories ORDER BY name ASC`,
+        `SELECT id, name, description FROM prompt_categories ORDER BY id`,
       )
       .all() as PromptCategory[];
   }

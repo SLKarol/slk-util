@@ -319,4 +319,40 @@ export const CHANNELS = {
 
   /** Обновление моделей завершено */
   OLLAMA_UPDATE_MODELS_COMPLETE: "OLLAMA_UPDATE_MODELS_COMPLETE",
+
+  /**
+   * Запрос на создание записи в БД
+   */
+  CREATE_DB_ROW: "CREATE_DB_ROW",
+  /**
+   * Ответ создания записи в БД
+   */
+  RECEIVE_CREATE_DB_ROW: "RECEIVE_CREATE_DB_ROW",
+
+  /**
+   * Запрос записей из БД
+   */
+  REQUEST_DB_ROWS: "REQUEST_DB_ROWS",
+  /**
+   * Получение записей из БД
+   */
+  RECEIVE_DB_ROWS: "RECEIVE_DB_ROWS",
+
+  /**
+   * Запрос на обновление записи в БД
+   */
+  UPDATE_DB_ROW: "UPDATE_DB_ROW",
+  /**
+   * Ответ обновления записи в БД
+   */
+  RECEIVE_UPDATE_DB_ROW: "RECEIVE_UPDATE_DB_ROW",
+
+  /**
+   * Запрос на удаление записи из БД
+   */
+  DELETE_DB_ROW: "DELETE_DB_ROW",
+  /**
+   * Ответ удаления записи в БД
+   */
+  RECEIVE_DELETE_DB_ROW: "RECEIVE_DELETE_DB_ROW",
 };

@@ -6,10 +6,10 @@ import { App } from "./ui/App";
 
 /** mobx configure */
 configure({
-  enforceActions: "always",
+  enforceActions: "observed",
   computedRequiresReaction: true,
   reactionRequiresObservable: true,
-  observableRequiresReaction: true,
+  observableRequiresReaction: false,
 });
 
 const root = createRoot(document.body);

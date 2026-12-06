@@ -20,7 +20,17 @@ import {
   type OllamaAskProps,
   type OllamaUpdateRecordLog,
 } from "./ollama";
-import type { SihiPoem } from "./stihiru.types";
+import { type SihiPoem } from "./stihiru.types";
+import {
+  type CreateDbRowPayload,
+  type DbTableName,
+  type DeleteDbRowPayload,
+  type DeleteDbRowResponse,
+  type RequestDbRowsPayload,
+  type TableRowResponse,
+  type TableRowsResponse,
+  type UpdateDbRowPayload,
+} from "./dataTable";
 
 /**
  * API для взаимодействия с Electron
@@ -413,6 +423,62 @@ export interface ElectronAPI {
    * Получение количества забаненных авторов
    */
   receiveBanAuthorsCount: (callback: (count: number) => void) => () => void;
+
+  /**
+   * Запрос строк из таблицы
+   * @param tableName - имя таблицы
+   */
+  requestDbRows: <K extends DbTableName>(
+    payload: RequestDbRowsPayload<K>,
+  ) => void;
+
+  /**
+   * Получение строк из таблицы
+   * @param callback - функция-обработчик, которая будет вызвана при получении строк из таблицы
+   */
+  receiveDbRows: (callback: (payload: TableRowsResponse) => void) => () => void;
+
+  /**
+   * Создание строки в таблице
+   * @returns
+   */
+  createDbRow: <K extends DbTableName>(payload: CreateDbRowPayload<K>) => void;
+
+  /**
+   * Ответ на создание строки в таблице
+   * @param callback Функция-обработчик, которая будет вызвана при получении ответа на создание строки таблицы
+   */
+  receiveCreateDbRow: (
+    callback: (payload: TableRowResponse) => void,
+  ) => () => void;
+
+  /**
+   * Запрос обновления строки из БД
+   * @param payload Данные для обновления
+   */
+  updateDbRow: <K extends DbTableName>(payload: UpdateDbRowPayload<K>) => void;
+
+  /**
+   * Ответ на обновление строки в таблице
+   * @param callback Функция-обработчик, которая будет вызвана при получении ответа на создание строки таблицы
+   */
+  receiveUpdateDbRow: (
+    callback: (payload: TableRowResponse) => void,
+  ) => () => void;
+
+  /**
+   * Запрос удаления строки из БД
+   * @param payload Данные для удаления
+   */
+  deleteDbRow: <K extends DbTableName>(payload: DeleteDbRowPayload<K>) => void;
+
+  /**
+   * Ответ на удаление строки из таблицы
+   * @param callback Функция-обработчик, которая будет вызвана при получении ответа на удаление строки таблицы
+   */
+  receiveDeleteDbRow: <K extends DbTableName>(
+    callback: (payload: DeleteDbRowResponse<K>) => void,
+  ) => () => void;
 }
 
 /**

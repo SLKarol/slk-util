@@ -11,6 +11,7 @@ import { initTelegramHandlers } from "@main/features/ipc/telegram";
 import { wireGuardTunnelHandlers } from "@main/features/ipc/wireGuardTunnel";
 import { yapHandlers } from "@main/features/ipc/yaplakal";
 import { initOllamaHandlers } from "@main/features/ipc/ollama";
+import { dataBaseHandlers } from "@main/features/ipc/dataBase";
 
 /**
  * Регистрация обработчиков ipc.
@@ -63,6 +64,11 @@ export async function registerHandlers() {
   // Записать в electronAPI обработчики запросов к ollama
   const ollamaHandlers = await initOllamaHandlers();
   Object.entries(ollamaHandlers).forEach(([channel, handler]) => {
+    ipcMain.on(channel, handler);
+  });
+
+  // Записать в electronAPI обработчики запросов к базе данных
+  Object.entries(dataBaseHandlers).forEach(([channel, handler]) => {
     ipcMain.on(channel, handler);
   });
 }

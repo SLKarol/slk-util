@@ -11,6 +11,7 @@ import { createSettingsTunnelHandlers } from "./lib/settings/settings-tunnel-han
 import { createStihiRuHandlers } from "./lib/stihiru/stihiru-handlers";
 import { createTelegramHandlers } from "./lib/telegram";
 import { createYaPlakalHandlers } from "./lib/yaplakal/yaplakal-handlers";
+import { createDataTableHandlers } from "./lib/data-table/data-table-handler";
 
 export const menuAPI = createMenuHandlers();
 export const requestsAPI = createRequestHandlers();
@@ -25,3 +26,4 @@ export const telegramAPI = createTelegramHandlers();
 export const redditAPI = createRedditHandlers();
 export const holidaysAPI = createHolidaysHandlers();
 export const ollamaAPI = createOllamaHandlers();
+export const dataTableAPI = createDataTableHandlers();

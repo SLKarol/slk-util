@@ -6,6 +6,7 @@ import "./styles/global.css";
 
 import { MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
+import { ModalsProvider } from "@mantine/modals";
 
 import { Routing } from "@pages/Routing";
 
@@ -15,8 +16,10 @@ import { Routing } from "@pages/Routing";
 export const App = () => {
   return (
     <MantineProvider defaultColorScheme="dark">
-      <Notifications />
-      <Routing />
+      <ModalsProvider>
+        <Notifications />
+        <Routing />
+      </ModalsProvider>
     </MantineProvider>
   );
 };

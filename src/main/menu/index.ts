@@ -54,7 +54,7 @@ export const createAppMenu = (mainWindow: BrowserWindow | null) => {
     },
     {
       label: "LLM",
-      submenu: ["ollama"].map(menuFromContant),
+      submenu: ["ollama", "prompts"].map(menuFromContant),
     },
     {
       label: "Настройка",

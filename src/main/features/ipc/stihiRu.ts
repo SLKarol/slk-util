@@ -11,7 +11,6 @@ import { CHANNELS } from "@shared/ipc/channels";
 import { wait } from "@shared/lib/helpers/wait";
 import { type IStatusAutoReadStihi } from "@shared/lib/types/stihi.types";
 import { fetchHtml } from "@main/features/lib/helpers/fetch";
-import { getGroupPoemsFromHtmlString } from "@shared/lib/helpers/getGroupPoemsFromHtmlString";
 import { getPoemsFromHtmlDoc } from "@shared/lib/helpers/getPoemsFromHtmlDoc";
 
 const stihiTracker = new StihiTracker();

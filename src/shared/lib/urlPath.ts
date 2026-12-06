@@ -37,4 +37,9 @@ export const URL_PATH = Object.freeze({
   },
   reddit: { routePath: "reddit", url: "/reddit/select", label: "Reddit" },
   ollama: { routePath: "ollama", url: "/ollama", label: "Модели Ollama" },
+  prompts: {
+    routePath: "prompts",
+    url: "/prompts",
+    label: "Настройка промптов",
+  },
 } as UrlPath);

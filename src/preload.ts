@@ -1,6 +1,7 @@
 // See the Electron documentation for details on how to use preload scripts:
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 import {
+  dataTableAPI,
   errorAPI,
   holidaysAPI,
   mediaAPI,
@@ -30,6 +31,7 @@ import { type ElectronAPI } from "@shared/lib/types/electron-api";
  * что повышает безопасность приложения.
  */
 contextBridge.exposeInMainWorld("electronAPI", {
+  ...dataTableAPI,
   ...errorAPI,
   ...holidaysAPI,
   ...menuAPI,

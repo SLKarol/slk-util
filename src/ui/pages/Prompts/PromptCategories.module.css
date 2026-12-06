@@ -1,0 +1,12 @@
+.component {
+  overflow: auto;
+  width: 100%;
+}
+
+.toolbar {
+  gap: 2px;
+}
+
+.toolbar button {
+  cursor: pointer;
+}

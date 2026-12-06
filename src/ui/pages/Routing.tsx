@@ -21,7 +21,9 @@ import { WireguardTunnel } from "./WireguardTunnel/WireguardTunnel";
 import { YaPage } from "./YaPage/YaPage";
 import { YaPageCurrentTab } from "./YaPage/YaPageCurrentTab";
 import { OllamaPage } from "./Ollama";
+import { PromptSelected, PromptsPage } from "./Prompts";
 import { OllamaStoreProvider } from "@renderer/providers/ollama";
+import { PromptsProvider } from "@renderer/providers/prompts";
 import { URL_PATH } from "@shared/lib/urlPath";
 
 /**
@@ -92,6 +94,16 @@ export const Routing = () => {
               </OllamaStoreProvider>
             }
           />
+          <Route
+            path={URL_PATH.prompts.routePath}
+            element={
+              <PromptsProvider>
+                <PromptsPage />
+              </PromptsProvider>
+            }
+          >
+            <Route path=":setting" element={<PromptSelected />} />
+          </Route>
         </Route>
       </Routes>
     </MemoryRouter>

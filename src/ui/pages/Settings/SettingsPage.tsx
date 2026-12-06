@@ -1,9 +1,11 @@
 import { AppShell } from "@mantine/core";
 import { Outlet } from "react-router-dom";
 
-import { SettingsMenu } from "@renderer/widgets/settings/ui";
-
-import { SettingsHello } from "./SettingsHello";
+import {
+  StackWithMenu,
+  WhenNotSelectSetting,
+} from "@renderer/widgets/shared/ui";
+import { SETTINGS_MENU } from "@renderer/widgets/settings/lib/constants";
 
 import styles from "./SettingsPage.module.css";
 
@@ -14,11 +16,11 @@ export const SettingsPage = () => {
   return (
     <AppShell navbar={{ width: 300, breakpoint: "sm" }}>
       <AppShell.Navbar p="xs">
-        <SettingsMenu />
+        <StackWithMenu menuItems={SETTINGS_MENU} />
       </AppShell.Navbar>
       <AppShell.Main>
         <div className={styles.content}>
-          <SettingsHello />
+          <WhenNotSelectSetting>Настройка приложения.</WhenNotSelectSetting>
           <Outlet />
         </div>
       </AppShell.Main>
