@@ -1,4 +1,4 @@
-import { action, makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, computed } from "mobx";
 
 import {
   type CreatePromptCategoryDto,
@@ -26,6 +26,8 @@ export class PromptCategoriesStore {
       saveData: action,
       addCategoryPrompt: action,
       remove: action,
+
+      arrayCategories: computed,
     });
   }
 
@@ -66,4 +68,11 @@ export class PromptCategoriesStore {
     this.busy = true;
     window.electronAPI.deleteDbRow({ id, tableName: "prompt_categories" });
   };
+
+  get arrayCategories() {
+    return this.categories.map((category) => ({
+      value: `${category.id}`,
+      label: category.name,
+    }));
+  }
 }
