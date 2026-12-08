@@ -39,7 +39,7 @@
     "electron": "45.6.1",
     "electron-devtools-installer": "^4.0.0",
     "eslint": "^8.57.1",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-import-resolver-vite": "^2.2.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-prettier": "^5.5.7",
@@ -47,7 +47,7 @@
     "postcss-preset-mantine": "^1.18.0",
     "prettier": "^3.10.2",
     "typescript": "~4.8.4",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   },
   "dependencies": {
     "@mantine/carousel": "^9.9.0",
