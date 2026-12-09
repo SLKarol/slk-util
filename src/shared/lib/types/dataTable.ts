@@ -72,6 +72,8 @@ export interface TableRowResponse {
   tableName: string;
   /* Уcпешно обновилось? */
   updated: boolean;
+  /** ID обновлённой записи */
+  id: number;
 }
 
 /**

@@ -2,6 +2,8 @@ import { ActionIcon, Button, Group, Modal, Text, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconTrash } from "@tabler/icons-react";
 
+import classes from "@renderer-shared/ui/fixMouseCursor.module.css";
+
 export interface ActionButtonDeleteProps {
   /** Коллбэк, вызываемый при подтверждении удаления */
   onConfirm: () => void | Promise<void>;
@@ -15,6 +17,9 @@ export interface ActionButtonDeleteProps {
   busy?: boolean;
 }
 
+/**
+ * Кнопка-иконка удаления с подтверждением
+ */
 export const ActionButtonDelete = ({
   onConfirm,
   tooltip = "Удалить",
@@ -63,6 +68,7 @@ export const ActionButtonDelete = ({
           aria-label={tooltip}
           disabled={busy}
           onClick={open}
+          className={classes.button}
         >
           <IconTrash size={18} stroke={1.5} />
         </ActionIcon>

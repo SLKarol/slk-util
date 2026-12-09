@@ -30,6 +30,7 @@ class ModelPresetRepository {
         INSERT INTO model_presets (
           category_id,
           name,
+          prompt,
           base_model,
           system_prompt,
           temperature,
@@ -43,6 +44,7 @@ class ModelPresetRepository {
         ) VALUES (
           @category_id,
           @name,
+          @prompt,
           @base_model,
           @system_prompt,
           @temperature,
@@ -59,20 +61,22 @@ class ModelPresetRepository {
       const info = stmt.run({
         category_id: data.category_id ?? null,
         name: normalizedName,
+        prompt: data.prompt.trim(),
         base_model: data.base_model?.trim() || null,
-        system_prompt: data.system_prompt ?? null,
-        temperature: data.temperature ?? 0.7,
-        top_p: data.top_p ?? 0.9,
-        top_k: data.top_k ?? 40,
-        repeat_penalty: data.repeat_penalty ?? 1.1,
-        num_ctx: data.num_ctx ?? 4096,
-        num_predict: data.num_predict ?? -1,
+        system_prompt: data.system_prompt?.trim() ?? null,
+        temperature: data.temperature ?? null,
+        top_p: data.top_p ?? null,
+        top_k: data.top_k ?? null,
+        repeat_penalty: data.repeat_penalty ?? null,
+        num_ctx: data.num_ctx ?? null,
+        num_predict: data.num_predict ?? null,
         seed: data.seed ?? null,
-        stop_sequences: serializedStop,
+        stop_sequences: serializedStop ?? null,
       });
 
       return this.getById(Number(info.lastInsertRowid));
-    } catch {
+    } catch (exceptionDb) {
+      console.error(exceptionDb);
       return null;
     }
   }
@@ -147,6 +151,7 @@ class ModelPresetRepository {
           SET
             category_id = @category_id,
             name = @name,
+            prompt = @prompt,
             base_model = @base_model,
             system_prompt = @system_prompt,
             temperature = @temperature,
@@ -167,6 +172,7 @@ class ModelPresetRepository {
               ? data.category_id
               : existing.category_id,
           name: nextName,
+          prompt: data.prompt ?? "",
           base_model:
             data.base_model !== undefined
               ? data.base_model?.trim() || null
@@ -175,14 +181,15 @@ class ModelPresetRepository {
             data.system_prompt !== undefined
               ? data.system_prompt
               : existing.system_prompt,
-          temperature: data.temperature ?? existing.temperature,
-          top_p: data.top_p ?? existing.top_p,
-          top_k: data.top_k ?? existing.top_k,
-          repeat_penalty: data.repeat_penalty ?? existing.repeat_penalty,
-          num_ctx: data.num_ctx ?? existing.num_ctx,
-          num_predict: data.num_predict ?? existing.num_predict,
-          seed: data.seed !== undefined ? data.seed : existing.seed,
-          stop_sequences: nextStop,
+          temperature: data.temperature ?? existing.temperature ?? null,
+          top_p: data.top_p ?? existing.top_p ?? null,
+          top_k: data.top_k ?? existing.top_k ?? null,
+          repeat_penalty:
+            data.repeat_penalty ?? existing.repeat_penalty ?? null,
+          num_ctx: data.num_ctx ?? existing.num_ctx ?? null,
+          num_predict: data.num_predict ?? existing.num_predict ?? null,
+          seed: data.seed !== undefined ? data.seed : (existing.seed ?? null),
+          stop_sequences: nextStop ?? null,
         });
 
       return info.changes > 0;

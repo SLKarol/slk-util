@@ -1,5 +1,6 @@
-import { usePromptsRootStore } from "@renderer/providers/prompts";
 import { observer } from "mobx-react-lite";
+
+import { usePromptsRootStore } from "@renderer/providers/prompts";
 import { Select } from "@mantine/core";
 
 /**
@@ -8,7 +9,8 @@ import { Select } from "@mantine/core";
 export const PromptSelectCategory = observer(() => {
   const {
     categoriesStore: { arrayCategories },
-    selectedCategory: { selectedEntityId, setSelectedEntityId },
+    selectedCategory: { selectedEntityId },
+    onChangePromptCategory,
   } = usePromptsRootStore();
 
   return (
@@ -16,7 +18,7 @@ export const PromptSelectCategory = observer(() => {
       label="Категории промптов"
       data={arrayCategories}
       value={selectedEntityId}
-      onChange={(value) => setSelectedEntityId(value ?? "")}
+      onChange={(value) => onChangePromptCategory(value ?? "")}
     />
   );
 });

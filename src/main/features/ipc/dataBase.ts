@@ -95,6 +95,7 @@ export const dataBaseHandlers = {
           ipcMainEvent.reply(CHANNELS.RECEIVE_UPDATE_DB_ROW, {
             tableName,
             updated,
+            id,
           });
         }
         default:
