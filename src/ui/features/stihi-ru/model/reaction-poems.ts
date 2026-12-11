@@ -43,7 +43,6 @@ export class ReactionPoemsStore {
    * Настройки промптов
    */
   templatesPrompt: TemplatePrompt = {
-    holiday: "",
     myMindAboutPoems: "",
     reviewOfNeuroPoems: "",
     reviewOfPoems: "",

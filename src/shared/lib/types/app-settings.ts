@@ -50,6 +50,7 @@ export interface AppSettings {
 
   /**
    * Шаблон текста, который будет отправлен в чат Telegram о сегодняшнем празднике.
+   * todo: его тоже бы в БД
    */
   templateHoliday: string;
 
@@ -198,11 +199,6 @@ export interface AppSettingsOllama {
    */
   model: {
     /**
-     * Настройка праздника для модели.
-     */
-    holiday: string;
-
-    /**
      * Пишет промпты на стихи
      */
     reviewOfPoems: string;
@@ -213,11 +209,6 @@ export interface AppSettingsOllama {
  * Интерфейс, представляющий шаблонный промт.
  */
 export interface TemplatePrompt {
-  /**
-   * Настройка праздника для шаблона.
-   */
-  holiday: string;
-
   /**
    * Промпт на мои мысли о стихах
    */

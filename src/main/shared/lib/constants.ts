@@ -63,13 +63,11 @@ export const SETTINGS_APP = {
   ollama: {
     host: "",
     model: {
-      holiday: "",
       reviewOfPoems: "",
     },
   },
 
   templatesPrompts: {
-    holiday: "",
     myMindAboutPoems: "",
     reviewOfPoems: "",
     reviewOfPoorPoems: "",

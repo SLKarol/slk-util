@@ -5,6 +5,7 @@ import {
 import {
   RedditCountSelected,
   RedditListPostMedia,
+  RedditPromptPreset,
   RedditToolbarSelected,
 } from "@renderer/widgets/reddit/ui/post";
 import { ListMedia } from "@renderer/widgets/shared/ui";
@@ -20,6 +21,9 @@ export const RedditPost = () => {
       <RedditCountSelected />
       <SelectHoliday />
       <ShouldWriteAboutHolidayWithAICheckbox />
+      <div>
+        <RedditPromptPreset />
+      </div>
       <RedditToolbarSelected />
       <div className={commonStyles.containerOverFlow}>
         <ListMedia>

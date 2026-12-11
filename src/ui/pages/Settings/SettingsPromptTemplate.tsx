@@ -1,7 +1,6 @@
 import { Container, Flex } from "@mantine/core";
 
 import {
-  InputTemplatePromptHoliday,
   InputTemplatePromptPoems,
   InputTemplatePromptPoemsMyMind,
   InputTemplatePromptPoemsNeuro,
@@ -10,14 +9,15 @@ import {
 } from "@renderer/widgets/settings/ui";
 import { SaveSettings } from "@renderer/widgets/shared/ui";
 
+import classes from "./SettingsPromptTemplate.module.css";
+
 /**
  * Форма настроек промптов
  */
 export const SettingsPromptTemplate = () => {
   return (
-    <Container size="lg" pb="1rem">
+    <Container size="lg" pb="1rem" h="100%" className={classes.container}>
       <SettingsFormTemplatePrompt>
-        <InputTemplatePromptHoliday />
         <OpenersPoemReview />
         <InputTemplatePromptPoems />
         <InputTemplatePromptPoemsMyMind />

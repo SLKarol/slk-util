@@ -1,3 +1,12 @@
 .content {
   padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.main {
+  height: 100%;
+  overflow: hidden;
 }

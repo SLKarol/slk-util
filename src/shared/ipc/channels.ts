@@ -355,4 +355,14 @@ export const CHANNELS = {
    * Ответ удаления записи в БД
    */
   RECEIVE_DELETE_DB_ROW: "RECEIVE_DELETE_DB_ROW",
+
+  /**
+   * Запрос на получение промпта с праздником
+   */
+  GET_PROMPTS_HOLYDAY: "GET_PROMPTS_HOLYDAY",
+
+  /**
+   * Запрос на получение промпта о стихах
+   */
+  GET_PROMPTS_POEMS: "GET_PROMPTS_POEMS",
 };

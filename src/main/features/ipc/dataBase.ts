@@ -1,6 +1,7 @@
 import { type IpcMainEvent } from "electron";
 
 import { CHANNELS } from "@shared/ipc/channels";
+import { getDatabase } from "@main/shared/db";
 import { modelPresetRepository } from "@main/entities/model-preset";
 import { promptCategoryRepository } from "@main/entities/prompt-category";
 import {
@@ -144,6 +145,54 @@ export const dataBaseHandlers = {
       console.error("Error:", error);
       ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
         channel: CHANNELS.DELETE_DB_ROW,
+        error,
+      });
+    }
+  },
+  [CHANNELS.GET_PROMPTS_HOLYDAY]: (ipcMainEvent: IpcMainEvent) => {
+    try {
+      const db = getDatabase();
+      const stmt = db.prepare(`
+  SELECT 
+    mp.* 
+  FROM model_presets mp
+  INNER JOIN prompt_categories pc ON mp.category_id = pc.id
+  WHERE pc.name = ?
+`);
+
+      const presets = stmt.all("holidays");
+      ipcMainEvent.reply(CHANNELS.RECEIVE_DB_ROWS, {
+        tableName: "model_presets",
+        rows: presets,
+      });
+    } catch (error) {
+      console.error("Error:", error);
+      ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
+        channel: CHANNELS.GET_PROMPTS_HOLYDAY,
+        error,
+      });
+    }
+  },
+  [CHANNELS.GET_PROMPTS_POEMS]: (ipcMainEvent: IpcMainEvent) => {
+    try {
+      const db = getDatabase();
+      const stmt = db.prepare(`
+  SELECT 
+    mp.* 
+  FROM model_presets mp
+  INNER JOIN prompt_categories pc ON mp.category_id = pc.id
+  WHERE pc.name = ?
+`);
+
+      const presets = stmt.all("poems");
+      ipcMainEvent.reply(CHANNELS.RECEIVE_DB_ROWS, {
+        tableName: "model_presets",
+        rows: presets,
+      });
+    } catch (error) {
+      console.error("Error:", error);
+      ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
+        channel: CHANNELS.GET_PROMPTS_POEMS,
         error,
       });
     }

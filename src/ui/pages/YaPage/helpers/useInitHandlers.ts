@@ -3,6 +3,7 @@ import { notifications } from "@mantine/notifications";
 
 import { useRootStore } from "@renderer/providers/useRootStore";
 import { useYaPlakalRuRootStore } from "@renderer/providers/ya-plakal/useYaplakalRootStore";
+import { type ModelPreset } from "@shared/lib/types/model-preset";
 
 /**
  * Инициализация обработчиков событий от главного процесса
@@ -13,6 +14,8 @@ export const useInitHandlers = () => {
     pager: { setPagerValues },
     collection: { addMediaRecords, setUrlMediaRecord },
     setGroupSendFalse,
+    promptPresets: { saveData },
+    selectedPropmtPreset: { setSelectedEntityId },
   } = useYaPlakalRuRootStore();
 
   const {
@@ -60,6 +63,18 @@ export const useInitHandlers = () => {
         loadHolydays(response);
       });
 
+    const unsubscribeReceiveDbRows = window.electronAPI.receiveDbRows(
+      ({ rows, tableName }) => {
+        if (tableName === "model_presets") {
+          saveData(rows as ModelPreset[]);
+          if (rows.length > 0) {
+            setSelectedEntityId(`${(rows as ModelPreset[])[0].id}`);
+          }
+        }
+      },
+    );
+    window.electronAPI.getPromptsHolyday();
+
     // Функция очистки
     return () => {
       unsubscribeTopic();
@@ -68,6 +83,7 @@ export const useInitHandlers = () => {
       unsubscribeFinishSendGroup();
       unsubscribeTelegramBotSendFileStatus();
       unsubscribeResponseNamesOfHolidays();
+      unsubscribeReceiveDbRows();
     };
   }, []);
 };

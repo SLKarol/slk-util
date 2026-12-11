@@ -8,6 +8,8 @@ import { MediaPagerStore } from "@renderer-features/model/media-pager";
 
 import { YaCollection } from "./ya-collection";
 import { SelectMaterialStore } from "./ya-plakal-select-material";
+import { SelectedEntityIdStore } from "@renderer-features/model/selected-entity-id";
+import { PromptPresetsStore } from "@renderer-features/model/prompt-presets";
 
 /**
  * Корневое хранилище приложения для управления состоянием работы с "Ya plakal".
@@ -51,6 +53,16 @@ export class YaPlakalRootStore {
   sendTitle = false;
 
   /**
+   * Выбранный шаблон промпта
+   */
+  selectedPropmtPreset: SelectedEntityIdStore;
+
+  /**
+   * Шаблоны промптов
+   */
+  promptPresets: PromptPresetsStore;
+
+  /**
    * Создаёт экземпляр корневого хранилища.
    *
    * Инициализирует вложенные хранилища.
@@ -74,6 +86,8 @@ export class YaPlakalRootStore {
     this.pager = new MediaPagerStore();
     this.collection = new YaCollection();
     this.itemsToSend = new ItemsToSend();
+    this.selectedPropmtPreset = new SelectedEntityIdStore();
+    this.promptPresets = new PromptPresetsStore();
   }
 
   /**
@@ -133,6 +147,11 @@ export class YaPlakalRootStore {
     shouldWriteAboutHolidayWithAI,
   }: SendSelectedToTelegramParams) => {
     this.groupSend = true;
+    const propmtId = Number.parseInt(
+      this.selectedPropmtPreset.selectedEntityId,
+      10,
+    );
+
     window.electronAPI.telegramBotSendGroup({
       pictures: this.itemsToSend.mediaRecords.map((record) => ({
         id: record.id,
@@ -141,6 +160,7 @@ export class YaPlakalRootStore {
       })),
       holidayName: sendHolidayName ? selectedHoliday : null,
       shouldWriteAboutHolidayWithAI,
+      promptId: Number.isNaN(propmtId) ? null : propmtId,
     });
   };
 

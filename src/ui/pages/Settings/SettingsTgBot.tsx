@@ -12,7 +12,7 @@ import { SaveSettings } from "@renderer/widgets/shared/ui";
  */
 export const SettingsTgBot = () => {
   return (
-    <Container size="lg" pb="1rem">
+    <Container size="lg" pb="1rem" w="100%">
       <SettingsForm>
         <InputTelegramToken />
         <InputTelegramAdmin />

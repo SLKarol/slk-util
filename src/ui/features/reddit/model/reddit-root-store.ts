@@ -12,6 +12,8 @@ import { ItemsToSend } from "@renderer-features/model/items-to-send";
 import { RedditCollection } from "./reddit-collection";
 import { RedditSubscribeStore } from "./reddit-subscribes";
 import { RedditUserSelectedStore } from "./reddit-user-selected";
+import { SelectedEntityIdStore } from "@renderer-features/model/selected-entity-id";
+import { PromptPresetsStore } from "@renderer-features/model/prompt-presets";
 
 /**
  * Корневое хранилище приложения для управления состоянием работы с "Reddit".
@@ -51,6 +53,16 @@ export class RedditRootStore {
   itemsToSend: ItemsToSend;
 
   /**
+   * Выбранный шаблон промпта
+   */
+  selectedPropmtPreset: SelectedEntityIdStore;
+
+  /**
+   * Шаблоны промптов
+   */
+  promptPresets: PromptPresetsStore;
+
+  /**
    * Создаёт экземпляр корневого хранилища.
    *
    * Инициализирует вложенные хранилища.
@@ -60,6 +72,8 @@ export class RedditRootStore {
     this.redditUserSelectedStore = new RedditUserSelectedStore();
     this.redditCollection = new RedditCollection();
     this.itemsToSend = new ItemsToSend();
+    this.selectedPropmtPreset = new SelectedEntityIdStore();
+    this.promptPresets = new PromptPresetsStore();
 
     makeObservable(this, {
       redditSubscribeStore: observable,
@@ -186,6 +200,11 @@ export class RedditRootStore {
     shouldWriteAboutHolidayWithAI,
   }: SendSelectedToTelegramParams) => {
     this.groupSend = true;
+
+    const propmtId = Number.parseInt(
+      this.selectedPropmtPreset.selectedEntityId,
+      10,
+    );
     const picturesToTelegram = [] as TelegramBotSendPicturePayload[];
 
     this.itemsToSend.items.forEach((record) => {
@@ -201,6 +220,7 @@ export class RedditRootStore {
       pictures: picturesToTelegram,
       holidayName: sendHolidayName ? selectedHoliday : null,
       shouldWriteAboutHolidayWithAI,
+      promptId: Number.isNaN(propmtId) ? null : propmtId,
     });
   };
 

@@ -11,7 +11,7 @@ import { SaveSettings } from "@renderer/widgets/shared/ui";
  */
 export const SettingsReddit = () => {
   return (
-    <Container size="lg" pb="1rem">
+    <Container size="lg" pb="1rem" w="100%">
       <SettingsFormReddit>
         <InputRedditProperty keyName="redditUserName" />
         <InputRedditProperty keyName="redditPassword" />

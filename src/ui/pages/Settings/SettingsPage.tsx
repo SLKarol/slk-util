@@ -14,11 +14,11 @@ import styles from "./SettingsPage.module.css";
  */
 export const SettingsPage = () => {
   return (
-    <AppShell navbar={{ width: 300, breakpoint: "sm" }}>
+    <AppShell navbar={{ width: 300, breakpoint: "sm" }} h="100vh">
       <AppShell.Navbar p="xs">
         <StackWithMenu menuItems={SETTINGS_MENU} />
       </AppShell.Navbar>
-      <AppShell.Main>
+      <AppShell.Main className={styles.main}>
         <div className={styles.content}>
           <WhenNotSelectSetting>Настройка приложения.</WhenNotSelectSetting>
           <Outlet />

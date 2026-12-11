@@ -82,4 +82,7 @@ export const createDataTableHandlers = () =>
         );
       };
     },
+
+    getPromptsHolyday: () => ipcRenderer.send(CHANNELS.GET_PROMPTS_HOLYDAY),
+    getPromptsPoems: () => ipcRenderer.send(CHANNELS.GET_PROMPTS_POEMS),
   }) as ElectronAPI;

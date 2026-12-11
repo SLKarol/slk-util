@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import { useRedditRootStore } from "@renderer/providers/reddit";
 import { useRootStore } from "@renderer/providers/useRootStore";
+import type { ModelPreset } from "@shared/lib/types/model-preset";
 
 /**
  * Инициализация обработчиков событий от главного процесса
@@ -12,6 +13,8 @@ export const useInitHandlers = () => {
     redditResponseNewRecords,
     redditCollection: { redditResponseCollection, updateMediaPreview },
     setGroupSendFalse,
+    promptPresets: { saveData },
+    selectedPropmtPreset: { setSelectedEntityId },
   } = useRedditRootStore();
 
   const {
@@ -64,6 +67,18 @@ export const useInitHandlers = () => {
       window.electronAPI.telegramBotSendFileStatus((payload) =>
         setFileStatus(payload),
       );
+
+    const unsubscribeReceiveDbRows = window.electronAPI.receiveDbRows(
+      ({ rows, tableName }) => {
+        if (tableName === "model_presets") {
+          saveData(rows as ModelPreset[]);
+          if (rows.length > 0) {
+            setSelectedEntityId(`${(rows as ModelPreset[])[0].id}`);
+          }
+        }
+      },
+    );
+    window.electronAPI.getPromptsHolyday();
 
     // Функция очистки
     return () => {

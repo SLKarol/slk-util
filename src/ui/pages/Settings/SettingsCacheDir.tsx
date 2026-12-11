@@ -19,7 +19,7 @@ export const SettingsCacheDir = () => {
   }, []);
 
   return (
-    <Container size="lg" pb="1rem">
+    <Container size="lg" pb="1rem" w="100%">
       <Stack>
         <Title order={5}>Каталог для кэширования данных</Title>
         <Flex justify="space-between" align="center">

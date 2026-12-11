@@ -11,7 +11,7 @@ import {
 export const SettingsFormOllama = ({ children }: PropsWithChildren) => {
   const form = useSettingsOllamaForm({
     mode: "uncontrolled",
-    initialValues: { host: "", model: { holiday: "", reviewOfPoems: "" } },
+    initialValues: { host: "", model: { reviewOfPoems: "" } },
   });
 
   useEffect(() => {
@@ -21,7 +21,6 @@ export const SettingsFormOllama = ({ children }: PropsWithChildren) => {
       form.setValues({
         host: settings.ollama?.host ?? "",
         model: {
-          holiday: settings.ollama?.model?.holiday ?? "",
           reviewOfPoems: settings.ollama?.model?.reviewOfPoems ?? "",
         },
       });

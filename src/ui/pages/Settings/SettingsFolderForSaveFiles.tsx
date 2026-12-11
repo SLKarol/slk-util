@@ -7,7 +7,7 @@ import { FolderForSaveFiles } from "@renderer/widgets/settings-folder/FolderForS
  */
 export const SettingsFolderForSaveFiles = () => {
   return (
-    <Container size="lg" pb="1rem">
+    <Container size="lg" pb="1rem" w="100%">
       <Stack>
         <FolderForSaveFiles />
       </Stack>

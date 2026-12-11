@@ -6,6 +6,7 @@ import { ListMedia } from "@renderer/widgets/shared/ui";
 import {
   YaCountSelected,
   YaListPostMedia,
+  YaSelectPromptPreset,
   YaToolbarSelected,
 } from "@renderer/widgets/yaplakal/ui/post-material";
 
@@ -20,6 +21,7 @@ export const YaPost = () => {
       <YaCountSelected />
       <SelectHoliday />
       <ShouldWriteAboutHolidayWithAICheckbox />
+      <YaSelectPromptPreset />
       <YaToolbarSelected />
       <div className={commonStyles.containerOverFlow}>
         <ListMedia>

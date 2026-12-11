@@ -1,5 +1,6 @@
 import { Ollama } from "ollama";
 
+import { modelPresetRepository } from "@main/entities/model-preset";
 import { HOLIDAY_NAME_PATTERN } from "@shared/lib/constants";
 import { type AppSettings } from "@shared/lib/types/app-settings";
 
@@ -21,6 +22,11 @@ interface GetHolidayMessagePayload {
    * Флаг, указывающий, нужно ли генерировать сообщение о празднике с использованием AI.
    */
   shouldWriteAboutHolidayWithAI: boolean;
+
+  /**
+   * Выбранный промпт из БД
+   */
+  promptId: number | null;
 }
 
 /**
@@ -32,21 +38,24 @@ export const getHolidayMessage = async ({
   appSettings: { ollama, templateHoliday, templatesPrompts },
   holidayName,
   shouldWriteAboutHolidayWithAI,
+  promptId,
 }: GetHolidayMessagePayload) => {
   if (!shouldWriteAboutHolidayWithAI) {
     return templateHoliday
       ? templateHoliday.replace(HOLIDAY_NAME_PATTERN, holidayName)
       : holidayName;
   }
-  if (ollama.host && ollama.model.holiday && templatesPrompts.holiday) {
+
+  /** Промпт для генерации поздравления */
+  const promptHoliday = modelPresetRepository.getById(promptId ?? -1);
+  if (promptHoliday === null) return holidayName;
+
+  if (ollama.host) {
     const ollamaEntity = new Ollama({ host: ollama.host });
 
     const response = await ollamaEntity.generate({
-      model: ollama.model.holiday,
-      prompt: templatesPrompts.holiday.replace(
-        HOLIDAY_NAME_PATTERN,
-        holidayName,
-      ),
+      model: `${promptHoliday.base_model}`,
+      prompt: promptHoliday.prompt.replace(HOLIDAY_NAME_PATTERN, holidayName),
       stream: false, // Для получения полного ответа сразу
     });
     return response.response;

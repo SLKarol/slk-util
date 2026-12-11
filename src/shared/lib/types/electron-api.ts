@@ -479,6 +479,16 @@ export interface ElectronAPI {
   receiveDeleteDbRow: <K extends DbTableName>(
     callback: (payload: DeleteDbRowResponse<K>) => void,
   ) => () => void;
+
+  /**
+   * Запрос на получение промптов с праздником
+   */
+  getPromptsHolyday: () => void;
+
+  /**
+   * Запрос на получение промпта о стихах
+   */
+  getPromptsPoems: () => void;
 }
 
 /**
@@ -798,4 +808,9 @@ export interface TelegramBotSendGroupPayload {
    * Флаг указывающий на необходимость использования ИИ для описания праздника.
    */
   shouldWriteAboutHolidayWithAI: boolean;
+
+  /**
+   * Выбранный промпт из БД
+   */
+  promptId: number | null;
 }

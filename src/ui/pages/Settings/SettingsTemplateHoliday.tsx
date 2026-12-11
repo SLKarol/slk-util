@@ -21,7 +21,7 @@ export const SettingsTemplateHoliday = () => {
     useEditTemplateHoliday();
 
   return (
-    <Container size="lg" pb="1rem">
+    <Container size="lg" pb="1rem" w="100%">
       <Stack>
         <Title order={5}>Шаблон поздравления</Title>
         <Flex justify="space-between" align="flex-end" gap="1rem">

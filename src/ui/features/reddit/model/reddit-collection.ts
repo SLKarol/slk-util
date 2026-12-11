@@ -93,6 +93,7 @@ export class RedditCollection {
         holidayName: null,
         pictures: picturesToTelegram,
         shouldWriteAboutHolidayWithAI: false,
+        promptId: null,
       });
     }
 

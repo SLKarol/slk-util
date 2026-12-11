@@ -93,6 +93,7 @@ export const initTelegramHandlers = async () => {
         holidayName = null,
         pictures,
         shouldWriteAboutHolidayWithAI,
+        promptId,
       }: TelegramBotSendGroupPayload,
     ) => {
       try {
@@ -107,6 +108,7 @@ export const initTelegramHandlers = async () => {
             holidayName,
             appSettings: settingsData,
             shouldWriteAboutHolidayWithAI,
+            promptId,
           });
 
           await telegramBot.sendMessageToGroups({
@@ -119,6 +121,7 @@ export const initTelegramHandlers = async () => {
           CHANNELS.SEND_POP_UP_MESSAGE,
           "Отправка картинок в телеграм...",
         );
+
         await telegramBot.sendMediaRecordsToGroups({
           tgAdmin: settingsData.telegram.telegramAdmin,
           tgGroups: settingsData.telegram.telegramGroups,

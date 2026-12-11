@@ -1,9 +1,15 @@
 import { readFile } from "fs/promises";
 import { join, resolve } from "path";
 
+/**
+ * Данные о праздничном дне
+ */
 type Holidays = {
+  /* список праздников */
   holidays: string[];
+  /* день месяца */
   day: number;
+  /* месяц */
   month: number;
 };
 

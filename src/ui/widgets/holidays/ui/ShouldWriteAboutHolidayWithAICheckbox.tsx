@@ -22,10 +22,7 @@ export const ShouldWriteAboutHolidayWithAICheckbox = observer(() => {
     window.electronAPI.fetchSettings();
 
     const unsubscribe = window.electronAPI.onReceiveSetting((settings) => {
-      const checkSettingsOllama =
-        Boolean(settings.ollama.host) &&
-        Boolean(settings.ollama.model) &&
-        Boolean(settings.templatesPrompts.holiday);
+      const checkSettingsOllama = Boolean(settings.ollama.host);
       setHasSettingsOllama(checkSettingsOllama);
     });
     return unsubscribe;
