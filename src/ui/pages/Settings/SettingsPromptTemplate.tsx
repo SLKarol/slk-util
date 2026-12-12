@@ -1,9 +1,7 @@
 import { Container, Flex } from "@mantine/core";
 
 import {
-  InputTemplatePromptPoems,
   InputTemplatePromptPoemsMyMind,
-  InputTemplatePromptPoemsNeuro,
   OpenersPoemReview,
   SettingsFormTemplatePrompt,
 } from "@renderer/widgets/settings/ui";
@@ -19,9 +17,7 @@ export const SettingsPromptTemplate = () => {
     <Container size="lg" pb="1rem" h="100%" className={classes.container}>
       <SettingsFormTemplatePrompt>
         <OpenersPoemReview />
-        <InputTemplatePromptPoems />
         <InputTemplatePromptPoemsMyMind />
-        <InputTemplatePromptPoemsNeuro />
         <Flex gap="1rem">
           <SaveSettings />
         </Flex>
