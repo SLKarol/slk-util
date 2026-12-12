@@ -1,5 +1,4 @@
 import { type IpcMainEvent, Notification } from "electron";
-import { Ollama } from "ollama";
 
 import { CHANNELS } from "@shared/ipc/channels";
 import {
@@ -7,19 +6,9 @@ import {
   type OllamaAskProps,
   type OllamaUpdateRecordLog,
 } from "@shared/lib/types/ollama";
-import { UserDataFileManager } from "../UserDataFileManager";
-import { type AppSettings } from "@shared/lib/types/app-settings";
-import { getDefaultSettings } from "../lib/helpers";
+import { getOllama } from "@main/shared/lib/ollamaClient";
 
 export const initOllamaHandlers = async () => {
-  /** Менеджер файла для работы с настройками приложения.  */
-  const settingsFile = new UserDataFileManager<AppSettings>(
-    "settings.json",
-    getDefaultSettings(),
-  );
-  const settingsData = await settingsFile.readData();
-  const ollamaEntity = new Ollama({ host: settingsData.ollama.host });
-
   return {
     /**
      * Обработчик запроса к модели ollama.
@@ -29,6 +18,8 @@ export const initOllamaHandlers = async () => {
       { idPrompt, model, prompt }: OllamaAskProps,
     ) => {
       try {
+        const ollamaEntity = await getOllama();
+
         ipcMainEvent.reply(CHANNELS.SEND_POP_UP_MESSAGE, "Генерация ответа...");
         const response = await ollamaEntity.generate({
           model,
@@ -57,6 +48,8 @@ export const initOllamaHandlers = async () => {
 
     [CHANNELS.OLLAMA_RECEIVE_MODELS]: async (ipcMainEvent: IpcMainEvent) => {
       try {
+        const ollamaEntity = await getOllama();
+
         const listModels = await ollamaEntity.list();
         ipcMainEvent.reply(CHANNELS.OLLAMA_RESPONSE_MODELS, listModels.models);
       } catch (error) {
@@ -72,6 +65,8 @@ export const initOllamaHandlers = async () => {
       ipcMainEvent: IpcMainEvent,
       modelNames: string[],
     ) => {
+      const ollamaEntity = await getOllama();
+
       for (const model of modelNames) {
         try {
           ipcMainEvent.reply(CHANNELS.OLLAMA_UPDATE_MODELS_PROGRESS, {

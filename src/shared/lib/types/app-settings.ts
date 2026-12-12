@@ -215,21 +215,6 @@ export interface TemplatePrompt {
   myMindAboutPoems: string;
 
   /**
-   * Промпт на стихи
-   */
-  reviewOfPoems: string;
-
-  /**
-   * Промпт на отзыв на плохие стихи
-   */
-  reviewOfPoorPoems: string;
-
-  /**
-   * Промпт на нейротворчество
-   */
-  reviewOfNeuroPoems: string;
-
-  /**
    * Список открывающих фраз для обзора на закос под стихи
    */
   listOpenersPoemReview: string[];

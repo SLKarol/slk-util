@@ -1,5 +1,7 @@
 import { action, makeObservable } from "mobx";
 
+import { PromptPresetsStore } from "@renderer-features/model/prompt-presets";
+import { SelectedEntityIdStore } from "@renderer-features/model/selected-entity-id";
 import { StihiRuCalendarStore } from "./calendar";
 import { HistorySelectedPartsStore } from "./history-selected-parts";
 import { StihiRuListChapersStore } from "./list-chapters";
@@ -68,6 +70,16 @@ export class StihiRuRootStore {
   reactionPoems: ReactionPoemsStore;
 
   /**
+   * Шаблоны промптов
+   */
+  promptPresets: PromptPresetsStore;
+
+  /**
+   * Выбранный шаблон промпта
+   */
+  selectedPropmtPreset: SelectedEntityIdStore;
+
+  /**
    * Создаёт экземпляр корневого хранилища.
    */
   constructor() {
@@ -75,13 +87,6 @@ export class StihiRuRootStore {
       banAllVisibleAuthors: action,
     });
 
-    /**
-     * Экземпляр хранилища календаря.
-     *
-     * Управляет состоянием, связанным с выбором даты пользователем.
-     *
-     * @see StihiRuCalendarStore
-     */
     this.calendarStore = new StihiRuCalendarStore(this);
     this.listChaptersStore = new StihiRuListChapersStore(this);
     this.stihiRuPoemsStore = new StihiRuPoemsStore(this);
@@ -89,7 +94,9 @@ export class StihiRuRootStore {
     this.stihiRuTabsStore = new StihiRuTabsStore(this);
     this.stihiRuBanAuthorsStore = new StihiRuBanAuthorsStore(this);
     this.stihiRuUiStore = new StihiRuUiStore();
-    this.reactionPoems = new ReactionPoemsStore();
+    this.reactionPoems = new ReactionPoemsStore(this);
+    this.promptPresets = new PromptPresetsStore();
+    this.selectedPropmtPreset = new SelectedEntityIdStore();
   }
 
   /**

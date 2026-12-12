@@ -23,6 +23,8 @@ export const YaSelectPromptPreset = observer(() => {
       disabled={!shouldWriteAboutHolidayWithAI}
       value={selectedEntityId}
       onChange={(selectedPrompt) => setSelectedEntityId(selectedPrompt ?? "")}
+      w="50%"
+      mb="0.5rem"
     />
   );
 });

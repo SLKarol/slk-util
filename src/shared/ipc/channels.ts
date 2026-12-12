@@ -76,6 +76,12 @@ export const CHANNELS = {
    **/
   RECEIVE_POEMS: "RECEIVE_POEMS",
 
+  /** Запрос отклика на произведение **/
+  REQUEST_REACTION_POEM: "REQUEST_REACTION_POEM",
+
+  /** Получение отклика на произведение **/
+  RECEIVE_REACTION_POEM: "RECEIVE_REACTION_POEM",
+
   /**
    * Проверка, что запущен указанный броузер
    */

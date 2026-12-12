@@ -89,6 +89,7 @@ export const useInitHandlers = () => {
       unsubscribeResponseNamesOfHolidays();
       unsubscribeFinishSendGroup();
       unsubscribeTelegramBotSendFileStatus();
+      unsubscribeReceiveDbRows();
     };
   }, []);
 };

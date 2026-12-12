@@ -11,14 +11,15 @@ import { useStihiRuRootStore } from "@renderer/providers/stihi-ru/useStihiRuRoot
 export const CopyPrompt = observer(() => {
   const clipboard = useClipboard({ timeout: 500 });
   const {
-    reactionPoems: { prompt },
+    reactionPoems: { generatedPrompt },
   } = useStihiRuRootStore();
 
   return (
     <Tooltip label="Скопировать промпт в буфер обмена">
       <ActionIcon
         variant={clipboard.copied ? "outline" : "filled"}
-        onClick={() => clipboard.copy(prompt)}
+        onClick={() => clipboard.copy(generatedPrompt)}
+        disabled={!generatedPrompt}
       >
         <IconClipboardCopy />
       </ActionIcon>

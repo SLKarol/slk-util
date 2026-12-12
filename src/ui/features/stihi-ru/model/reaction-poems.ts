@@ -1,26 +1,14 @@
 import { action, computed, makeObservable, observable } from "mobx";
-import { notifications } from "@mantine/notifications";
-import { type ModelResponse } from "ollama";
 
 import {
   type AppSettings,
   TemplatePrompt,
 } from "@shared/lib/types/app-settings";
-import {
-  OPENER_POEM_REVIEW,
-  POEM_MY_MIND_PATTERN,
-  POEM_PATTERN,
-  PROMPT_MY_MIND,
-} from "@shared/lib/constants";
-import { OllamaResponse } from "@shared/lib/types/ollama";
+
 import { extractTag } from "@renderer-shared/lib";
-import { OllamaModelsStore } from "@renderer-features/model/ollama-models";
-import { SelectedEntityIdStore } from "@renderer-features/model/selected-entity-id";
+import { type StihiRuRootStore } from "./stihi-ru-root-store";
 
 export class ReactionPoemsStore {
-  /** тип реакции */
-  typeReview = "simple";
-
   /** Текст произведения */
   textOfPoem = "";
 
@@ -44,9 +32,6 @@ export class ReactionPoemsStore {
    */
   templatesPrompt: TemplatePrompt = {
     myMindAboutPoems: "",
-    reviewOfNeuroPoems: "",
-    reviewOfPoems: "",
-    reviewOfPoorPoems: "",
     listOpenersPoemReview: [],
   };
 
@@ -56,46 +41,29 @@ export class ReactionPoemsStore {
   generatingReaction = false;
 
   /**
-   * Список моделей ollama
+   * Получившийся промпт
    */
-  ollamaModels: OllamaModelsStore;
+  generatedPrompt = "";
 
-  /**
-   * Выбранная модель
-   */
-  selectedModel: SelectedEntityIdStore;
-
-  constructor() {
-    this.ollamaModels = new OllamaModelsStore();
-    this.selectedModel = new SelectedEntityIdStore();
-
+  constructor(private stihiRuRootStore: StihiRuRootStore) {
     makeObservable(this, {
       // observable
       generatingReaction: observable,
       myIdea: observable,
       textOfPoem: observable,
-      typeReview: observable,
       promptResultThought: observable,
       promptResultOutput: observable,
+      generatedPrompt: observable,
       // action
       generateReaction: action,
       setMyIdea: action,
       setTextOfPoem: action,
-      setTypeReview: action,
-      onResponseOllamaModel: action,
+      onResponseReaction: action,
+      setGeneratedPrompt: action,
       // computed
       enableGenerateReaction: computed,
-      prompt: computed,
     });
   }
-
-  /**
-   * Задать новое значение у "Тип реакции"
-   * @param typeReview - новое значение у "Тип реакции"
-   */
-  setTypeReview = (typeReview: string) => {
-    this.typeReview = typeReview;
-  };
 
   /**
    * Задать новое значение у "Текст произведения"
@@ -124,8 +92,7 @@ export class ReactionPoemsStore {
    * Обработчик настрек приложения
    * @param param0 Настройки приложения
    */
-  onReceiveSetting = ({ ollama, templatesPrompts }: AppSettings) => {
-    this.selectedModel.setSelectedEntityId(ollama.model.reviewOfPoems);
+  onReceiveSetting = ({ templatesPrompts }: AppSettings) => {
     this.templatesPrompt = { ...templatesPrompts };
   };
 
@@ -133,38 +100,18 @@ export class ReactionPoemsStore {
    * Запуск промпта получить текст отклика
    */
   generateReaction = () => {
-    if (this.selectedModel.selectedEntityId.length === 0)
-      return notifications.show({
-        message: "Не заданы настройки ollama!",
-        color: "red",
-      });
-
-    if (
-      this.myIdea.length > 0 &&
-      this.templatesPrompt.myMindAboutPoems.length === 0
-    )
-      return notifications.show({
-        message: "Не задан промпт для описания идеи!",
-        color: "red",
-      });
-
-    if (
-      this.templatesPrompt.reviewOfPoems.length === 0 ||
-      this.templatesPrompt.reviewOfNeuroPoems.length === 0
-    )
-      return notifications.show({
-        message: "Не задан промпт!",
-        color: "red",
-      });
-
     this.generatingReaction = true;
     this.promptResultThought = "";
     this.promptResultOutput = "";
+    this.generatedPrompt = "";
 
-    window.electronAPI.fetchOllamaModelWithPrompt({
-      idPrompt: "reactionPoems",
-      model: this.selectedModel.selectedEntityId,
-      prompt: this.prompt,
+    window.electronAPI.requestReactionPoem({
+      idPresetPrompt: Number.parseInt(
+        this.stihiRuRootStore.selectedPropmtPreset.selectedEntityId,
+        10,
+      ),
+      myIdea: this.myIdea.trim(),
+      textOfPoem: this.textOfPoem.trim(),
     });
   };
 
@@ -172,62 +119,19 @@ export class ReactionPoemsStore {
    * Обработчик ответа ollama
    * @param param0 ответ ollama
    */
-  onResponseOllamaModel = ({ idPrompt, response }: OllamaResponse) => {
-    if (idPrompt !== "reactionPoems") return;
-
+  onResponseReaction = (reaction: string) => {
     this.generatingReaction = false;
-    if (response.includes("<thought>"))
+    if (reaction.includes("<thought>"))
       this.promptResultThought =
-        extractTag({ tag: "thought", text: response }) ?? "";
+        extractTag({ tag: "thought", text: reaction }) ?? "";
     else this.promptResultThought = "";
 
-    if (response.includes("<output>"))
-      this.promptResultOutput = `#reaction\n${extractTag({ tag: "output", text: response })}`;
-    else this.promptResultOutput = response;
+    if (reaction.includes("<output>"))
+      this.promptResultOutput = `#reaction\n${extractTag({ tag: "output", text: reaction })}`;
+    else this.promptResultOutput = reaction;
   };
 
-  /**
-   * Сконструированный промп.
-   * Поскольку я его ещё буду в буфер обмена копировать, пусть будет как computed
-   */
-  get prompt() {
-    // Поскольку пока выбор из двух опций, то обойдусь тренарником
-    const mainPrompt =
-      this.typeReview === "simple"
-        ? this.templatesPrompt.reviewOfPoems
-        : this.templatesPrompt.reviewOfNeuroPoems;
-    let prompt = mainPrompt.replace(POEM_PATTERN, this.textOfPoem);
-
-    if (
-      this.templatesPrompt.listOpenersPoemReview?.length > 0 &&
-      prompt.includes(OPENER_POEM_REVIEW)
-    ) {
-      const opener =
-        this.templatesPrompt.listOpenersPoemReview[
-          Math.floor(
-            Math.random() * this.templatesPrompt.listOpenersPoemReview.length,
-          )
-        ];
-
-      prompt = prompt.replace(
-        OPENER_POEM_REVIEW,
-        `Возможный зачин (можешь использовать его или выбрать другой): ${opener} ...`,
-      );
-    } else prompt = prompt.replace(OPENER_POEM_REVIEW, "");
-
-    if (this.myIdea.trim().length > 0) {
-      prompt = prompt
-        .replace(PROMPT_MY_MIND, this.templatesPrompt.myMindAboutPoems)
-        .replace(POEM_MY_MIND_PATTERN, this.myIdea);
-    } else prompt = prompt.replace(PROMPT_MY_MIND, "");
-
-    return prompt;
-  }
-
-  /**
-   * Запомнить список моделей
-   */
-  processOllamaModelListResponse = (listModels: ModelResponse[]) => {
-    this.ollamaModels.setOllamaModels(listModels);
+  setGeneratedPrompt = (prompt: string) => {
+    this.generatedPrompt = prompt;
   };
 }

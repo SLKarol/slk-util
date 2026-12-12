@@ -42,3 +42,31 @@ export interface IStatusAutoReadStihi {
    */
   datePoems: string | null;
 }
+
+export interface IGenerateReaction {
+  /**
+   * Id шаблона промпта для генерации реакции.
+   */
+  idPresetPrompt: number;
+
+  /**
+   * Текст произведения, который будет использован в качестве основы для генерации реакции.
+   */
+  textOfPoem: string;
+
+  /**
+   * Лично мои мысли о произведении
+   */
+  myIdea: string | null;
+}
+
+export interface IReseiveReaction {
+  /**
+   * Сгенерированная реакция на стихи
+   */
+  reaction: string;
+  /**
+   * Промпт, который это сгенерил
+   */
+  prompt: string;
+}

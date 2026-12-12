@@ -1,5 +1,4 @@
 import { type PropsWithChildren, useEffect } from "react";
-import { isNotEmpty } from "@mantine/form";
 import { randomId } from "@mantine/hooks";
 
 import {
@@ -15,15 +14,8 @@ export const SettingsFormTemplatePrompt = ({ children }: PropsWithChildren) => {
   const form = useSettingsTemplatePromptForm({
     mode: "uncontrolled",
     initialValues: {
-      holiday: "",
-      reviewOfNeuroPoems: "",
-      reviewOfPoems: "",
-      reviewOfPoorPoems: "",
       myMindAboutPoems: "",
       listOpenersPoemReview: [],
-    },
-    validate: {
-      holiday: isNotEmpty("Введите промпт, пожалуйста"),
     },
   });
 
@@ -35,10 +27,6 @@ export const SettingsFormTemplatePrompt = ({ children }: PropsWithChildren) => {
         settings.templatesPrompts?.listOpenersPoemReview ?? [];
 
       form.setValues({
-        holiday: settings.templatesPrompts?.holiday ?? "",
-        reviewOfNeuroPoems: settings.templatesPrompts?.reviewOfNeuroPoems ?? "",
-        reviewOfPoems: settings.templatesPrompts?.reviewOfPoems ?? "",
-        reviewOfPoorPoems: settings.templatesPrompts?.reviewOfPoorPoems ?? "",
         myMindAboutPoems: settings.templatesPrompts?.myMindAboutPoems ?? "",
         listOpenersPoemReview: listOpenersPoemReview.map((value) => ({
           key: randomId(),

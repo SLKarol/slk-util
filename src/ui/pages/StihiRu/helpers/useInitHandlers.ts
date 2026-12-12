@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { getGroupPoemsFromHtmlString } from "@shared/lib/helpers/getGroupPoemsFromHtmlString";
 import { parseStringToHTML } from "@shared/lib/helpers/parseStringToHTML";
 import { type ReceiveText } from "@shared/lib/types/electron-api";
+import { type ModelPreset } from "@shared/lib/types/model-preset";
 
 import { checkUrlStihiList } from "@renderer-features/stihi-ru/lib/checkUrlStihiList";
 
@@ -18,18 +19,15 @@ export const useInitHandlers = () => {
     stihiRuPoemsStore: { handlePoemsData },
     stihiRuBanAuthorsStore: { setTotalBannedCount, loadArrayBadAuthors },
     stihiRuUiStore: { setBrowserProcessName },
-    reactionPoems: {
-      onReceiveSetting,
-      onResponseOllamaModel,
-      processOllamaModelListResponse,
-    },
+    reactionPoems: { onReceiveSetting, onResponseReaction, setGeneratedPrompt },
+    promptPresets: { saveData },
+    selectedPropmtPreset: { setSelectedEntityId },
   } = useStihiRuRootStore();
 
   // Настроить обработчики событий запросов к сети
   useEffect(() => {
     window.electronAPI.requestBanAuthorsCount();
     window.electronAPI.fetchSettings();
-    window.electronAPI.listInstalledOllamaModels();
 
     const unsubscribeOnReceiveText = window.electronAPI.onReceiveText(
       ({ requestParam, textContent }: ReceiveText) => {
@@ -63,19 +61,27 @@ export const useInitHandlers = () => {
         });
       });
 
-    const unsubscribeOnResponseOllamaModel =
-      window.electronAPI.responseOllamaModel((data) => {
-        onResponseOllamaModel(data);
-      });
-
-    const unsubscribeOnResponseListOllamaModels =
-      window.electronAPI.processOllamaModelListResponse((listModels) => {
-        processOllamaModelListResponse(listModels);
+    const unsubscribeReceiveReactionPoem =
+      window.electronAPI.receiveReactionPoem(({ reaction, prompt }) => {
+        onResponseReaction(reaction);
+        setGeneratedPrompt(prompt);
       });
 
     const unsubscribeGetPoems = window.electronAPI.receivePoems((poems) => {
       handlePoemsData(poems);
     });
+
+    const unsubscribeReceiveDbRows = window.electronAPI.receiveDbRows(
+      ({ rows, tableName }) => {
+        if (tableName === "model_presets") {
+          saveData(rows as ModelPreset[]);
+          if (rows.length > 0) {
+            setSelectedEntityId(`${(rows as ModelPreset[])[0].id}`);
+          }
+        }
+      },
+    );
+    window.electronAPI.getPromptsPoems();
 
     return () => {
       unsubscribeOnReceiveText();
@@ -83,9 +89,9 @@ export const useInitHandlers = () => {
       unsubscribeOnReceiveBanAuthors();
       unsubscribeOnReceiveSetting();
       unsubscribeOnReceiveOperationAuthor();
-      unsubscribeOnResponseOllamaModel();
-      unsubscribeOnResponseListOllamaModels();
+      unsubscribeReceiveReactionPoem();
       unsubscribeGetPoems();
+      unsubscribeReceiveDbRows();
     };
   }, []);
 };

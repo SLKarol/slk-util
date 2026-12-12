@@ -13,7 +13,11 @@ import {
 import { type Nullable } from "./common";
 import { SendFileStatus } from "./sendFile";
 import { type WriteSettingsProps } from "./settings.type";
-import { type IStatusAutoReadStihi } from "./stihi.types";
+import {
+  type IGenerateReaction,
+  type IReseiveReaction,
+  type IStatusAutoReadStihi,
+} from "./stihi.types";
 import { type IPRange } from "./tunnel";
 import {
   type OllamaResponse,
@@ -112,6 +116,18 @@ export interface ElectronAPI {
    * @param authorId Id автора
    */
   stihiOpenAuthor: (authorId: string) => void;
+
+  /**
+   * Запрос отклика на произведение
+   */
+  requestReactionPoem: (payload: IGenerateReaction) => void;
+
+  /**
+   * Получение отклика на произведение
+   */
+  receiveReactionPoem: (
+    callback: (data: IReseiveReaction) => void,
+  ) => () => void;
 
   /**
    * Проверить имя программы браузера

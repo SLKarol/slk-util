@@ -3,15 +3,31 @@ import { type IpcMainEvent, shell } from "electron";
 import { parse } from "node-html-parser";
 
 import { BASE_URL_STIHI_RU } from "../lib/constants";
+import {
+  OPENER_POEM_REVIEW,
+  POEM_MY_MIND_PATTERN,
+  POEM_PATTERN,
+  PROMPT_MY_MIND,
+} from "@shared/lib/constants";
 
 import { bannedAuthorRepository } from "@main/entities/banned-author";
+import { modelPresetRepository } from "@main/entities/model-preset";
 import { StihiTracker } from "@main/features/StihiTracker/StihiTracker";
 
 import { CHANNELS } from "@shared/ipc/channels";
 import { wait } from "@shared/lib/helpers/wait";
-import { type IStatusAutoReadStihi } from "@shared/lib/types/stihi.types";
+import {
+  type IGenerateReaction,
+  type IReseiveReaction,
+  type IStatusAutoReadStihi,
+} from "@shared/lib/types/stihi.types";
+import type { AppSettings } from "@shared/lib/types/app-settings";
 import { fetchHtml } from "@main/features/lib/helpers/fetch";
 import { getPoemsFromHtmlDoc } from "@shared/lib/helpers/getPoemsFromHtmlDoc";
+import { getOllama } from "@main/shared/lib/ollamaClient";
+import { UserDataFileManager } from "../UserDataFileManager";
+import { getDefaultSettings } from "../lib/helpers";
+import { buildOllamaOptions } from "@main/shared/lib/ollama";
 
 const stihiTracker = new StihiTracker();
 
@@ -149,5 +165,88 @@ export const stihiRuHandlers = {
       datePoems: null,
       isAutoRead: false,
     } as IStatusAutoReadStihi);
+  },
+
+  [CHANNELS.REQUEST_REACTION_POEM]: async (
+    ipcMainEvent: IpcMainEvent,
+    { idPresetPrompt, textOfPoem, myIdea }: IGenerateReaction,
+  ) => {
+    ipcMainEvent.reply(CHANNELS.SEND_POP_UP_MESSAGE, "Генерация рецензии ...");
+    try {
+      /** Промпт, который генерит рецензию */
+      const presetPrompt = modelPresetRepository.getById(idPresetPrompt);
+      if (!presetPrompt) {
+        return ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
+          requestParam: CHANNELS.REQUEST_REACTION_POEM,
+          error: { message: `Промпт c id ${idPresetPrompt} не найден` },
+        });
+      }
+
+      if (!presetPrompt.base_model) {
+        ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
+          requestParam: CHANNELS.REQUEST_REACTION_POEM,
+          error: {
+            message: `Не задана базовая модель для промпта ${presetPrompt.name}`,
+          },
+        });
+      }
+
+      /** Менеджер файла для работы с настройками приложения.  */
+      const settingsFile = new UserDataFileManager<AppSettings>(
+        "settings.json",
+        getDefaultSettings(),
+      );
+      const settingsData = await settingsFile.readData();
+
+      /** "Открывашка" для текста рецензии */
+      const opener =
+        settingsData.templatesPrompts.listOpenersPoemReview[
+          Math.floor(
+            Math.random() *
+              settingsData.templatesPrompts.listOpenersPoemReview.length,
+          )
+        ];
+      let prompt = presetPrompt.prompt
+        .replace(POEM_PATTERN, textOfPoem)
+        .replace(
+          OPENER_POEM_REVIEW,
+          `Возможный зачин (можешь использовать его или выбрать другой): ${opener} ...`,
+        );
+      if (myIdea) {
+        prompt = prompt
+          .replace(
+            PROMPT_MY_MIND,
+            settingsData.templatesPrompts.myMindAboutPoems,
+          )
+          .replace(POEM_MY_MIND_PATTERN, myIdea);
+      } else prompt = prompt.replace(PROMPT_MY_MIND, "");
+
+      const options = buildOllamaOptions(presetPrompt);
+
+      /** Получение оllama-элемента */
+      const ollamaEntity = await getOllama();
+      /** Генерация рецензии */
+      const response = await ollamaEntity.generate({
+        model: presetPrompt?.base_model ?? "",
+        prompt,
+        ...(presetPrompt?.system_prompt
+          ? { system: presetPrompt.system_prompt }
+          : {}),
+        ...(Object.keys(options).length > 0 ? { options } : {}),
+        stream: false, // Для получения полного ответа сразу
+      });
+
+      /** Отправка рецензии */
+      ipcMainEvent.reply(CHANNELS.RECEIVE_REACTION_POEM, {
+        reaction: response.response,
+        prompt,
+      } as IReseiveReaction);
+    } catch (error) {
+      console.error("Error:", error);
+      ipcMainEvent.reply(CHANNELS.ERROR_MAIN, {
+        requestParam: CHANNELS.REQUEST_REACTION_POEM,
+        error,
+      });
+    }
   },
 };

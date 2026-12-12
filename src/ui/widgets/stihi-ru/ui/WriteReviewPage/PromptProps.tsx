@@ -1,7 +1,6 @@
-import { SelectTypePrompt } from "./SelectTypePrompt";
+import { StihiSelectPromptPreset } from "./StihiSelectPromptPreset";
 
 import styles from "./PromptProps.module.css";
-import { SelectModel } from "./SelectModel";
 
 /**
  * Свойства промпта
@@ -9,8 +8,7 @@ import { SelectModel } from "./SelectModel";
 export const PromptProps = () => {
   return (
     <div className={styles.container}>
-      <SelectModel />
-      <SelectTypePrompt />
+      <StihiSelectPromptPreset />
     </div>
   );
 };

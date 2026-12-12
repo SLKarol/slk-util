@@ -6,7 +6,10 @@ import {
   type ReceiveOperationAuthor,
   type ReceiveStatisticBotData,
 } from "@shared/lib/types/electron-api";
-import { type IStatusAutoReadStihi } from "@shared/lib/types/stihi.types";
+import {
+  type IReseiveReaction,
+  type IStatusAutoReadStihi,
+} from "@shared/lib/types/stihi.types";
 import type { SihiPoem } from "@shared/lib/types/stihiru.types";
 
 /**
@@ -142,6 +145,25 @@ export const createStihiRuHandlers = () =>
       // Возвращаем функцию отписки
       return () => {
         ipcRenderer.removeListener(CHANNELS.RECEIVE_POEMS, subscription);
+      };
+    },
+
+    requestReactionPoem: (data) =>
+      ipcRenderer.send(CHANNELS.REQUEST_REACTION_POEM, data),
+    receiveReactionPoem: (callback) => {
+      // Создаём функцию‑обёртку для подписки
+      const subscription = (_: IpcRendererEvent, ...args: unknown[]) =>
+        callback(args[0] as IReseiveReaction);
+
+      // Подписываемся на событие
+      ipcRenderer.on(CHANNELS.RECEIVE_REACTION_POEM, subscription);
+
+      // Возвращаем функцию отписки
+      return () => {
+        ipcRenderer.removeListener(
+          CHANNELS.RECEIVE_REACTION_POEM,
+          subscription,
+        );
       };
     },
   }) as ElectronAPI;

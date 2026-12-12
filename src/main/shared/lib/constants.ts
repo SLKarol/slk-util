@@ -69,9 +69,6 @@ export const SETTINGS_APP = {
 
   templatesPrompts: {
     myMindAboutPoems: "",
-    reviewOfPoems: "",
-    reviewOfPoorPoems: "",
-    reviewOfNeuroPoems: "",
     listOpenersPoemReview: ["Мне показалось"],
   },
   ollamaModelPropertiesVisibility: ["size"],
